@@ -1,0 +1,78 @@
+# Translation of Moksa Media Folders 1.0.0 in Chinese (Taiwan)
+msgid ""
+msgstr ""
+"Project-Id-Version: Moksa Media Folders 1.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: zh_TW\n"
+
+msgid "Media Folders"
+msgstr "媒體資料夾"
+
+msgid "Folders"
+msgstr "資料夾"
+
+msgid "All Files"
+msgstr "全部媒體"
+
+msgid "Uncategorized"
+msgstr "未分類"
+
+msgid "New Folder"
+msgstr "新增資料夾"
+
+msgid "New Subfolder"
+msgstr "新增子資料夾"
+
+msgid "Search folders…"
+msgstr "搜尋資料夾…"
+
+msgid "Rename"
+msgstr "重新命名"
+
+msgid "Color Tag"
+msgstr "顏色標籤"
+
+msgid "No Color"
+msgstr "清除顏色"
+
+msgid "Download ZIP"
+msgstr "下載 ZIP"
+
+msgid "Delete"
+msgstr "刪除"
+
+msgid "Folder Tools"
+msgstr "資料夾工具"
+
+msgid "One-Click Lossless Migration"
+msgstr "一鍵無損轉換（相容各大資料夾外掛）"
+
+msgid "Import Now (Lossless)"
+msgstr "一鍵無損轉換"
+
+msgid "Cross-Site JSON Export / Import"
+msgstr "跨站不壞 JSON 匯出／匯入"
+
+msgid "ERP & Automation REST API"
+msgstr "ERP 與 AI 自動化 REST API"
+
+msgid "Moksa Folder Gallery"
+msgstr "Moksa 資料夾圖庫"
+
+msgid "File Size"
+msgstr "檔案大小"
+
+msgid "Include subfolders"
+msgstr "含子資料夾"
+
+msgid "Startup Folder Behavior"
+msgstr "啟動預設資料夾"
+
+msgid "Remember Last Opened Folder"
+msgstr "記憶上次開啟的資料夾"
+
+msgid "User-Based Folder Isolation"
+msgstr "依作者獨立資料夾模式"

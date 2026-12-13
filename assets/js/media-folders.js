@@ -1,0 +1,1473 @@
+/* global wp, mkmfConfig, jQuery */
+( function ( window, document ) {
+	'use strict';
+
+	if ( typeof window.mkmfConfig === 'undefined' ) {
+		return;
+	}
+
+	const config = window.mkmfConfig;
+	const i18n = config.i18n || {};
+
+	const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+	function isValidHexColor( value ) {
+		return typeof value === 'string' && HEX_COLOR_RE.test( value );
+	}
+
+	const SVG_PATHS = {
+		folder: [ { d: 'M2 5.5A2.5 2.5 0 0 1 4.5 3h3.172a2 2 0 0 1 1.414.586l1.328 1.328A1 1 0 0 0 11.121 5.2H15.5A2.5 2.5 0 0 1 18 7.7v6.8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 14.5v-9Z' } ],
+		all: [ { d: 'M3 4.5A1.5 1.5 0 0 1 4.5 3h3A1.5 1.5 0 0 1 9 4.5v3A1.5 1.5 0 0 1 7.5 9h-3A1.5 1.5 0 0 1 3 7.5v-3Zm8 0A1.5 1.5 0 0 1 12.5 3h3A1.5 1.5 0 0 1 17 4.5v3A1.5 1.5 0 0 1 15.5 9h-3A1.5 1.5 0 0 1 11 7.5v-3Zm-8 8A1.5 1.5 0 0 1 4.5 11h3A1.5 1.5 0 0 1 9 12.5v3A1.5 1.5 0 0 1 7.5 17h-3A1.5 1.5 0 0 1 3 15.5v-3Zm8 0A1.5 1.5 0 0 1 12.5 11h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3Z' } ],
+		uncat: [ { d: 'M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm3 2a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H6Zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H6Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		plus: [ { d: 'M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z' } ],
+		caret: [ { d: 'M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		search: [ { d: 'M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		collapse: [ { d: 'M3 4.75A.75.75 0 0 1 3.75 4h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 4.75ZM3 10a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 10Zm0 5.25a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		edit: [ { d: 'm5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z' } ],
+		palette: [ { d: 'M10 2a8 8 0 1 0 0 16c.884 0 1.5-.694 1.5-1.5 0-.39-.145-.745-.384-1.015a1.5 1.5 0 0 1 1.123-2.485H14a4 4 0 0 0 4-4 7 7 0 0 0-8-7Zm-3.5 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm4 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		zip: [
+			{ d: 'M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z' },
+			{ d: 'M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z' },
+		],
+		trash: [ { d: 'M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		sort: [ { d: 'M2.24 6.8a.75.75 0 0 0 1.06-.04l1.95-2.1v8.59a.75.75 0 0 0 1.5 0V4.66l1.95 2.1a.75.75 0 1 0 1.1-1.02l-3.25-3.5a.75.75 0 0 0-1.1 0L2.2 5.74a.75.75 0 0 0 .04 1.06Zm8 6.4a.75.75 0 0 0-.04 1.06l3.25 3.5a.75.75 0 0 0 1.1 0l3.25-3.5a.75.75 0 1 0-1.1-1.02l-1.95 2.1V6.75a.75.75 0 0 0-1.5 0v8.59l-1.95-2.1a.75.75 0 0 0-1.06-.04Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		expandAll: [ { d: 'M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		collapseAll: [ { d: 'M14.78 11.78a.75.75 0 0 1-1.06 0L10 8.06l-3.72 3.72a.75.75 0 1 1-1.06-1.06l4.25-4.25a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+	};
+
+	function createSvgIcon( name ) {
+		const ns = 'http://www.w3.org/2000/svg';
+		const svg = document.createElementNS( ns, 'svg' );
+		svg.setAttribute( 'viewBox', '0 0 20 20' );
+		svg.setAttribute( 'fill', 'currentColor' );
+		svg.setAttribute( 'aria-hidden', 'true' );
+		( SVG_PATHS[ name ] || [] ).forEach( ( spec ) => {
+			const path = document.createElementNS( ns, 'path' );
+			path.setAttribute( 'd', spec.d );
+			if ( spec.fillRule ) {
+				path.setAttribute( 'fill-rule', spec.fillRule );
+			}
+			if ( spec.clipRule ) {
+				path.setAttribute( 'clip-rule', spec.clipRule );
+			}
+			svg.appendChild( path );
+		} );
+		return svg;
+	}
+
+	const state = {
+		tree: null,
+		loadingPromise: null,
+		activeFolder: 'all',
+		mediaSort: 'date_desc',
+		includeChildren: false,
+		folderSortDir: 'asc',
+		sidebarWidth: 260,
+		expanded: new Set(),
+		collapsed: false,
+		instances: new Set(),
+		dragPayload: null,
+		startupResolved: false,
+	};
+
+	function applySidebarWidth( width ) {
+		const clamped = Math.max( 200, Math.min( 420, Number( width ) || 260 ) );
+		state.sidebarWidth = clamped;
+		document.documentElement.style.setProperty( '--mkmf-sidebar-w', clamped + 'px' );
+	}
+
+	function resolveInitialStartupFolder() {
+		const mode = config.startupMode || 'all';
+		if ( mode === 'uncategorized' ) {
+			return '-1';
+		}
+		if ( mode === 'specific' && Number( config.startupFolderId ) > 0 ) {
+			return String( Number( config.startupFolderId ) );
+		}
+		if ( mode === 'last' ) {
+			try {
+				const last = window.localStorage.getItem( 'mkmf_last_folder' );
+				if ( last && ( last === 'all' || last === '-1' || /^\d+$/.test( last ) ) ) {
+					return last;
+				}
+			} catch ( e ) {
+				// Ignore storage restrictions.
+			}
+		}
+		return 'all';
+	}
+
+	try {
+		state.collapsed = window.localStorage.getItem( 'mkmf_collapsed' ) === '1';
+		state.includeChildren = window.localStorage.getItem( 'mkmf_include_children' ) === '1';
+		const savedWidth = Number( window.localStorage.getItem( 'mkmf_sidebar_w' ) );
+		if ( savedWidth >= 200 && savedWidth <= 420 ) {
+			applySidebarWidth( savedWidth );
+		}
+		const savedExpanded = JSON.parse( window.localStorage.getItem( 'mkmf_expanded' ) || '[]' );
+		if ( Array.isArray( savedExpanded ) ) {
+			savedExpanded.forEach( ( id ) => state.expanded.add( Number( id ) ) );
+		}
+	} catch ( e ) {
+		// Ignore storage restrictions.
+	}
+
+	state.activeFolder = resolveInitialStartupFolder();
+
+	function persistState() {
+		try {
+			window.localStorage.setItem( 'mkmf_collapsed', state.collapsed ? '1' : '0' );
+			window.localStorage.setItem( 'mkmf_include_children', state.includeChildren ? '1' : '0' );
+			window.localStorage.setItem( 'mkmf_sidebar_w', String( state.sidebarWidth ) );
+			window.localStorage.setItem( 'mkmf_last_folder', String( state.activeFolder ) );
+			window.localStorage.setItem( 'mkmf_expanded', JSON.stringify( Array.from( state.expanded ) ) );
+		} catch ( e ) {
+			// Ignore storage restrictions.
+		}
+	}
+
+	function sprintf( template, ...args ) {
+		let idx = 0;
+		return String( template || '' ).replace( /%(?:(\d+)\$)?[sd]/g, ( _match, pos ) => {
+			const i = pos ? Number( pos ) - 1 : idx++;
+			return String( args[ i ] ?? '' );
+		} );
+	}
+
+	function showToast( message, isError ) {
+		const existing = document.querySelector( '.mkmf-toast' );
+		if ( existing ) {
+			existing.remove();
+		}
+		const el = document.createElement( 'div' );
+		el.className = 'mkmf-toast' + ( isError ? ' is-error' : '' );
+		el.textContent = message;
+		document.body.appendChild( el );
+		window.requestAnimationFrame( () => el.classList.add( 'is-visible' ) );
+		window.setTimeout( () => {
+			el.classList.remove( 'is-visible' );
+			window.setTimeout( () => el.remove(), 220 );
+		}, 2800 );
+	}
+
+	function apiRequest( path, method, body ) {
+		const options = {
+			method: method || 'GET',
+			credentials: 'same-origin',
+			headers: {
+				'X-WP-Nonce': config.nonce,
+			},
+		};
+		if ( body !== undefined ) {
+			options.headers[ 'Content-Type' ] = 'application/json';
+			options.body = JSON.stringify( body );
+		}
+		return window.fetch( config.restUrl + path, options ).then( ( res ) =>
+			res
+				.text()
+				.then( ( raw ) => {
+					let data = null;
+					try {
+						data = raw ? JSON.parse( raw ) : null;
+					} catch ( e ) {
+						data = null;
+					}
+					if ( ! res.ok ) {
+						throw new Error( ( data && data.message ) || i18n.errorGeneric || 'Error' );
+					}
+					return data;
+				} )
+		);
+	}
+
+	function loadTree( force ) {
+		if ( ! force && state.tree ) {
+			return Promise.resolve( state.tree );
+		}
+		if ( ! force && state.loadingPromise ) {
+			return state.loadingPromise;
+		}
+		const qs = force ? '?fresh=1' : '';
+		state.loadingPromise = apiRequest( '/tree' + qs, 'GET' )
+			.then( ( data ) => {
+				state.tree = data;
+				state.loadingPromise = null;
+				broadcastTreeUpdate();
+				return data;
+			} )
+			.catch( ( err ) => {
+				state.loadingPromise = null;
+				showToast( err.message || i18n.errorGeneric, true );
+				throw err;
+			} );
+		return state.loadingPromise;
+	}
+
+	function updateTreeFromResponse( data ) {
+		if ( data && data.tree ) {
+			state.tree = data.tree;
+			broadcastTreeUpdate();
+		} else {
+			loadTree( true );
+		}
+	}
+
+	function broadcastTreeUpdate() {
+		state.instances.forEach( ( inst ) => inst.renderTree() );
+	}
+
+	function findFolderById( id ) {
+		if ( ! state.tree || ! Array.isArray( state.tree.flat ) ) {
+			return null;
+		}
+		const target = Number( id );
+		return state.tree.flat.find( ( f ) => Number( f.id ) === target ) || null;
+	}
+
+	function openConfirmDelete( folder, onConfirm ) {
+		const backdrop = document.createElement( 'div' );
+		backdrop.className = 'mkmf-modal-backdrop';
+
+		const card = document.createElement( 'div' );
+		card.className = 'mkmf-modal-card';
+
+		const title = document.createElement( 'h3' );
+		title.textContent = i18n.delete || 'Delete';
+
+		const msg = document.createElement( 'p' );
+		msg.textContent = sprintf( i18n.deleteConfirm, folder.name );
+
+		const actions = document.createElement( 'div' );
+		actions.className = 'mkmf-modal-actions';
+
+		const cancelBtn = document.createElement( 'button' );
+		cancelBtn.type = 'button';
+		cancelBtn.className = 'mkmf-btn';
+		cancelBtn.textContent = i18n.cancel || 'Cancel';
+		cancelBtn.addEventListener( 'click', () => backdrop.remove() );
+
+		const confirmBtn = document.createElement( 'button' );
+		confirmBtn.type = 'button';
+		confirmBtn.className = 'mkmf-btn mkmf-btn-danger';
+		confirmBtn.textContent = i18n.delete || 'Delete';
+		confirmBtn.addEventListener( 'click', () => {
+			backdrop.remove();
+			onConfirm();
+		} );
+
+		actions.appendChild( cancelBtn );
+		actions.appendChild( confirmBtn );
+		card.appendChild( title );
+		card.appendChild( msg );
+		card.appendChild( actions );
+		backdrop.appendChild( card );
+
+		backdrop.addEventListener( 'click', ( e ) => {
+			if ( e.target === backdrop ) {
+				backdrop.remove();
+			}
+		} );
+
+		document.body.appendChild( backdrop );
+		confirmBtn.focus();
+	}
+
+	function openColorPopover( anchorEl, folder, onSelect ) {
+		document.querySelectorAll( '.mkmf-color-popover' ).forEach( ( el ) => el.remove() );
+
+		const pop = document.createElement( 'div' );
+		pop.className = 'mkmf-color-popover';
+
+		const palette = Array.isArray( config.palette ) ? config.palette : [];
+		palette.forEach( ( hex ) => {
+			if ( ! isValidHexColor( hex ) ) {
+				return;
+			}
+			const sw = document.createElement( 'button' );
+			sw.type = 'button';
+			sw.className = 'mkmf-swatch';
+			sw.style.backgroundColor = hex;
+			sw.title = hex;
+			sw.addEventListener( 'click', () => {
+				pop.remove();
+				onSelect( hex );
+			} );
+			pop.appendChild( sw );
+		} );
+
+		const clearBtn = document.createElement( 'button' );
+		clearBtn.type = 'button';
+		clearBtn.className = 'mkmf-swatch is-clear';
+		clearBtn.title = i18n.clearColor || 'No Color';
+		clearBtn.addEventListener( 'click', () => {
+			pop.remove();
+			onSelect( '' );
+		} );
+		pop.appendChild( clearBtn );
+
+		document.body.appendChild( pop );
+
+		const rect = anchorEl.getBoundingClientRect();
+		pop.style.top = Math.min( window.innerHeight - 50, rect.bottom + 6 ) + 'px';
+		pop.style.left = Math.min( window.innerWidth - 230, Math.max( 8, rect.left - 80 ) ) + 'px';
+
+		const closeHandler = ( e ) => {
+			if ( ! pop.contains( e.target ) && e.target !== anchorEl ) {
+				pop.remove();
+				document.removeEventListener( 'mousedown', closeHandler );
+			}
+		};
+		window.setTimeout( () => document.addEventListener( 'mousedown', closeHandler ), 0 );
+	}
+
+	function closeContextMenu() {
+		document.querySelectorAll( '.mkmf-context-menu' ).forEach( ( el ) => el.remove() );
+	}
+
+	function openContextMenu( event, items ) {
+		closeContextMenu();
+		const menu = document.createElement( 'div' );
+		menu.className = 'mkmf-context-menu';
+		menu.setAttribute( 'role', 'menu' );
+
+		items.forEach( ( item ) => {
+			if ( item.divider ) {
+				const div = document.createElement( 'div' );
+				div.className = 'mkmf-ctx-divider';
+				menu.appendChild( div );
+				return;
+			}
+			const btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'mkmf-ctx-item' + ( item.danger ? ' is-danger' : '' );
+			btn.setAttribute( 'role', 'menuitem' );
+			if ( item.icon ) {
+				btn.appendChild( createSvgIcon( item.icon ) );
+			}
+			const label = document.createElement( 'span' );
+			label.textContent = item.label || '';
+			btn.appendChild( label );
+			btn.addEventListener( 'click', ( e ) => {
+				e.stopPropagation();
+				closeContextMenu();
+				item.onClick( e );
+			} );
+			menu.appendChild( btn );
+		} );
+
+		document.body.appendChild( menu );
+
+		const rect = menu.getBoundingClientRect();
+		const left = Math.min( window.innerWidth - rect.width - 8, Math.max( 8, event.clientX ) );
+		const top = Math.min( window.innerHeight - rect.height - 8, Math.max( 8, event.clientY ) );
+		menu.style.left = left + 'px';
+		menu.style.top = top + 'px';
+
+		const dismiss = ( e ) => {
+			if ( e.type === 'keydown' && e.key !== 'Escape' ) {
+				return;
+			}
+			if ( e.type === 'mousedown' && menu.contains( e.target ) ) {
+				return;
+			}
+			closeContextMenu();
+			document.removeEventListener( 'mousedown', dismiss );
+			document.removeEventListener( 'keydown', dismiss );
+		};
+		window.setTimeout( () => {
+			document.addEventListener( 'mousedown', dismiss );
+			document.addEventListener( 'keydown', dismiss );
+		}, 0 );
+	}
+
+	/* ======================================================================
+	   Sidebar Component
+	   ====================================================================== */
+
+	class SidebarInstance {
+		constructor( options ) {
+			this.container = options.container;
+			this.onSelect = options.onSelect;
+			this.onRefreshMedia = options.onRefreshMedia || function () {};
+			this.onQueryChange = options.onQueryChange || null;
+			this.activeFolder = options.initialFolder || state.activeFolder || 'all';
+			this.searchTerm = '';
+			this.inlineParentId = null;
+			this.renamingId = null;
+
+			this.el = document.createElement( 'aside' );
+			this.el.className = 'mkmf-sidebar';
+			this.el.setAttribute( 'aria-label', i18n.folders || 'Folders' );
+
+			this.buildShell();
+			this.syncCollapsedUI();
+			state.instances.add( this );
+
+			loadTree( false ).then( () => {
+				// Validate startup folder still exists; otherwise safely fallback to 'all'.
+				const num = Number( this.activeFolder );
+				if ( num > 0 && ! findFolderById( num ) ) {
+					this.activeFolder = 'all';
+					state.activeFolder = 'all';
+					persistState();
+				}
+				this.renderTree();
+				if ( ! state.startupResolved && ! config.isListMode && this.activeFolder !== 'all' ) {
+					state.startupResolved = true;
+					if ( typeof this.onSelect === 'function' ) {
+						this.onSelect( this.activeFolder );
+					}
+				}
+			} );
+		}
+
+		destroy() {
+			state.instances.delete( this );
+			if ( this.el && this.el.parentNode ) {
+				this.el.parentNode.removeChild( this.el );
+			}
+		}
+
+		buildShell() {
+			this.el.replaceChildren();
+
+			// Header
+			const head = document.createElement( 'div' );
+			head.className = 'mkmf-sidebar-head';
+
+			const title = document.createElement( 'div' );
+			title.className = 'mkmf-sidebar-title';
+			title.appendChild( createSvgIcon( 'folder' ) );
+			const titleText = document.createElement( 'span' );
+			titleText.textContent = i18n.folders || 'Folders';
+			title.appendChild( titleText );
+
+			const actions = document.createElement( 'div' );
+			actions.className = 'mkmf-sidebar-head-actions';
+
+			const newBtn = document.createElement( 'button' );
+			newBtn.type = 'button';
+			newBtn.className = 'mkmf-icon-btn is-primary mkmf-btn-new-root';
+			newBtn.title = i18n.newFolder || 'New Folder';
+			newBtn.appendChild( createSvgIcon( 'plus' ) );
+			newBtn.addEventListener( 'click', () => {
+				this.inlineParentId = 0;
+				this.renamingId = null;
+				this.renderTree();
+			} );
+
+			const toggleBtn = document.createElement( 'button' );
+			toggleBtn.type = 'button';
+			toggleBtn.className = 'mkmf-icon-btn mkmf-btn-collapse';
+			toggleBtn.title = i18n.collapseSidebar || 'Collapse sidebar';
+			toggleBtn.appendChild( createSvgIcon( 'collapse' ) );
+			toggleBtn.addEventListener( 'click', () => {
+				state.collapsed = ! state.collapsed;
+				persistState();
+				state.instances.forEach( ( inst ) => inst.syncCollapsedUI() );
+			} );
+
+			actions.appendChild( newBtn );
+			actions.appendChild( toggleBtn );
+			head.appendChild( title );
+			head.appendChild( actions );
+			this.el.appendChild( head );
+
+			// Body
+			const body = document.createElement( 'div' );
+			body.className = 'mkmf-sidebar-body';
+
+			// Search
+			const searchWrap = document.createElement( 'div' );
+			searchWrap.className = 'mkmf-search-wrap';
+			const searchIcon = document.createElement( 'span' );
+			searchIcon.className = 'mkmf-search-icon';
+			searchIcon.appendChild( createSvgIcon( 'search' ) );
+			searchWrap.appendChild( searchIcon );
+			const searchInput = document.createElement( 'input' );
+			searchInput.type = 'search';
+			searchInput.className = 'mkmf-search-input';
+			searchInput.placeholder = i18n.searchPlaceholder || 'Search folders…';
+			searchInput.addEventListener( 'input', ( e ) => {
+				this.searchTerm = ( e.target.value || '' ).trim().toLowerCase();
+				this.renderTree();
+			} );
+			searchWrap.appendChild( searchInput );
+			body.appendChild( searchWrap );
+
+			// Controls bar: media sort + include subfolders + tree actions
+			const controlsBar = document.createElement( 'div' );
+			controlsBar.className = 'mkmf-controls-bar';
+
+			if ( ! config.isListMode ) {
+				const sortSelect = document.createElement( 'select' );
+				sortSelect.className = 'mkmf-sort-select';
+				sortSelect.setAttribute( 'aria-label', i18n.sortMediaLabel || 'Sort media' );
+				const sortOptions = [
+					[ 'date_desc', i18n.sortDateDesc || 'Date: Newest' ],
+					[ 'date_asc', i18n.sortDateAsc || 'Date: Oldest' ],
+					[ 'title_asc', i18n.sortTitleAsc || 'Title: A → Z' ],
+					[ 'title_desc', i18n.sortTitleDesc || 'Title: Z → A' ],
+					[ 'filename_asc', i18n.sortFilenameAsc || 'Filename: A → Z' ],
+					[ 'filename_desc', i18n.sortFilenameDesc || 'Filename: Z → A' ],
+					[ 'size_desc', i18n.sortSizeDesc || 'Size: Largest' ],
+					[ 'size_asc', i18n.sortSizeAsc || 'Size: Smallest' ],
+				];
+				sortOptions.forEach( ( pair ) => {
+					const opt = document.createElement( 'option' );
+					opt.value = pair[ 0 ];
+					opt.textContent = pair[ 1 ];
+					if ( pair[ 0 ] === state.mediaSort ) {
+						opt.selected = true;
+					}
+					sortSelect.appendChild( opt );
+				} );
+				sortSelect.addEventListener( 'change', () => {
+					state.mediaSort = sortSelect.value;
+					if ( typeof this.onQueryChange === 'function' ) {
+						this.onQueryChange();
+					}
+				} );
+				this.sortSelect = sortSelect;
+				controlsBar.appendChild( sortSelect );
+			}
+
+			const controlsRow = document.createElement( 'div' );
+			controlsRow.className = 'mkmf-controls-row';
+
+			const subToggle = document.createElement( 'label' );
+			subToggle.className = 'mkmf-sub-toggle';
+			const subCheckbox = document.createElement( 'input' );
+			subCheckbox.type = 'checkbox';
+			subCheckbox.checked = state.includeChildren;
+			subCheckbox.addEventListener( 'change', () => {
+				state.includeChildren = Boolean( subCheckbox.checked );
+				persistState();
+				state.instances.forEach( ( inst ) => {
+					if ( inst.subCheckbox && inst.subCheckbox !== subCheckbox ) {
+						inst.subCheckbox.checked = state.includeChildren;
+					}
+				} );
+				if ( typeof this.onQueryChange === 'function' ) {
+					this.onQueryChange();
+				} else if ( typeof this.onSelect === 'function' ) {
+					this.onSelect( this.activeFolder );
+				}
+			} );
+			this.subCheckbox = subCheckbox;
+			const subText = document.createElement( 'span' );
+			subText.textContent = i18n.includeSubfolders || 'Include subfolders';
+			subToggle.appendChild( subCheckbox );
+			subToggle.appendChild( subText );
+
+			const treeTools = document.createElement( 'div' );
+			treeTools.className = 'mkmf-tree-tools';
+
+			const sortTreeBtn = document.createElement( 'button' );
+			sortTreeBtn.type = 'button';
+			sortTreeBtn.className = 'mkmf-tool-btn mkmf-btn-sort-tree';
+			sortTreeBtn.title = i18n.sortFoldersAz || 'Sort folders A–Z';
+			sortTreeBtn.appendChild( createSvgIcon( 'sort' ) );
+			const sortTreeLabel = document.createElement( 'span' );
+			sortTreeLabel.textContent = 'A–Z';
+			sortTreeBtn.appendChild( sortTreeLabel );
+			sortTreeBtn.addEventListener( 'click', () => {
+				const dir = state.folderSortDir === 'asc' ? 'asc' : 'desc';
+				apiRequest( '/folders/sort', 'POST', { direction: dir } )
+					.then( ( data ) => {
+						state.folderSortDir = dir === 'asc' ? 'desc' : 'asc';
+						sortTreeLabel.textContent = state.folderSortDir === 'asc' ? 'A–Z' : 'Z–A';
+						sortTreeBtn.title =
+							state.folderSortDir === 'asc'
+								? i18n.sortFoldersAz || 'Sort folders A–Z'
+								: i18n.sortFoldersZa || 'Sort folders Z–A';
+						updateTreeFromResponse( data );
+						showToast( i18n.foldersSorted || 'Folders sorted.' );
+					} )
+					.catch( ( err ) => showToast( err.message, true ) );
+			} );
+
+			const expandAllBtn = document.createElement( 'button' );
+			expandAllBtn.type = 'button';
+			expandAllBtn.className = 'mkmf-tool-btn mkmf-btn-expand-all';
+			expandAllBtn.title = i18n.expandAll || 'Expand all folders';
+			expandAllBtn.appendChild( createSvgIcon( 'expandAll' ) );
+			expandAllBtn.addEventListener( 'click', () => {
+				if ( state.tree && Array.isArray( state.tree.flat ) ) {
+					state.tree.flat.forEach( ( f ) => state.expanded.add( Number( f.id ) ) );
+					persistState();
+					broadcastTreeUpdate();
+				}
+			} );
+
+			const collapseAllBtn = document.createElement( 'button' );
+			collapseAllBtn.type = 'button';
+			collapseAllBtn.className = 'mkmf-tool-btn mkmf-btn-collapse-all';
+			collapseAllBtn.title = i18n.collapseAll || 'Collapse all folders';
+			collapseAllBtn.appendChild( createSvgIcon( 'collapseAll' ) );
+			collapseAllBtn.addEventListener( 'click', () => {
+				state.expanded.clear();
+				persistState();
+				broadcastTreeUpdate();
+			} );
+
+			treeTools.appendChild( sortTreeBtn );
+			treeTools.appendChild( expandAllBtn );
+			treeTools.appendChild( collapseAllBtn );
+
+			controlsRow.appendChild( subToggle );
+			controlsRow.appendChild( treeTools );
+			controlsBar.appendChild( controlsRow );
+			body.appendChild( controlsBar );
+
+			// System filters list
+			this.systemList = document.createElement( 'ul' );
+			this.systemList.className = 'mkmf-system-list';
+			body.appendChild( this.systemList );
+
+			const divider = document.createElement( 'div' );
+			divider.className = 'mkmf-divider';
+			body.appendChild( divider );
+
+			// Tree container
+			this.treeList = document.createElement( 'ul' );
+			this.treeList.className = 'mkmf-tree-list';
+			body.appendChild( this.treeList );
+
+			this.el.appendChild( body );
+
+			// Footer
+			const footer = document.createElement( 'div' );
+			footer.className = 'mkmf-sidebar-footer';
+
+			this.uploadIndicator = document.createElement( 'span' );
+			this.uploadIndicator.className = 'mkmf-upload-indicator';
+			footer.appendChild( this.uploadIndicator );
+
+			if ( config.canManage ) {
+				const toolsLink = document.createElement( 'a' );
+				toolsLink.className = 'mkmf-footer-link';
+				toolsLink.href = config.toolsUrl;
+				toolsLink.textContent = i18n.toolsLink || 'Import / Tools';
+				footer.appendChild( toolsLink );
+			}
+
+			this.el.appendChild( footer );
+
+			// Drag-to-resize handle on right edge
+			const resizeHandle = document.createElement( 'div' );
+			resizeHandle.className = 'mkmf-resize-handle';
+			resizeHandle.addEventListener( 'mousedown', ( startEvent ) => {
+				if ( state.collapsed ) {
+					return;
+				}
+				startEvent.preventDefault();
+				const startX = startEvent.clientX;
+				const startW = state.sidebarWidth;
+				document.body.classList.add( 'mkmf-resizing' );
+
+				const onMove = ( moveEvent ) => {
+					applySidebarWidth( startW + ( moveEvent.clientX - startX ) );
+				};
+				const onUp = () => {
+					document.body.classList.remove( 'mkmf-resizing' );
+					persistState();
+					document.removeEventListener( 'mousemove', onMove );
+					document.removeEventListener( 'mouseup', onUp );
+				};
+				document.addEventListener( 'mousemove', onMove );
+				document.addEventListener( 'mouseup', onUp );
+			} );
+			this.el.appendChild( resizeHandle );
+		}
+
+		syncCollapsedUI() {
+			this.el.classList.toggle( 'mkmf-collapsed', state.collapsed );
+			if ( this.container ) {
+				this.container.classList.toggle( 'mkmf-collapsed', state.collapsed );
+			}
+		}
+
+		selectFolder( folderId ) {
+			this.activeFolder = String( folderId );
+			state.activeFolder = this.activeFolder;
+			persistState();
+			this.renderTree();
+			if ( typeof this.onSelect === 'function' ) {
+				this.onSelect( this.activeFolder );
+			}
+		}
+
+		renderTree() {
+			if ( ! state.tree ) {
+				return;
+			}
+
+			const counts = state.tree.counts || { all: 0, uncategorized: 0 };
+
+			// Render System Items (All + Uncategorized)
+			this.systemList.replaceChildren();
+			this.systemList.appendChild(
+				this.buildSystemRow( 'all', i18n.allFiles || 'All Files', counts.all, 'all' )
+			);
+			this.systemList.appendChild(
+				this.buildSystemRow( '-1', i18n.uncategorized || 'Uncategorized', counts.uncategorized, 'uncat' )
+			);
+
+			// Render Folder Tree
+			this.treeList.replaceChildren();
+
+			if ( this.inlineParentId === 0 ) {
+				this.treeList.appendChild( this.buildInlineCreateRow( 0 ) );
+			}
+
+			const folders = state.tree.folders || [];
+			const filtered = this.searchTerm ? this.filterNodes( folders, this.searchTerm ) : folders;
+
+			if ( filtered.length === 0 && this.inlineParentId !== 0 ) {
+				const empty = document.createElement( 'li' );
+				empty.className = 'mkmf-empty-hint';
+				empty.textContent = this.searchTerm ? ( i18n.noFoldersFound || 'No matching folders.' ) : '';
+				if ( empty.textContent ) {
+					this.treeList.appendChild( empty );
+				}
+			} else {
+				filtered.forEach( ( node ) => {
+					this.treeList.appendChild( this.buildFolderNode( node ) );
+				} );
+			}
+
+			// Update footer upload destination indicator
+			const numericActive = Number( this.activeFolder );
+			if ( numericActive > 0 ) {
+				const f = findFolderById( numericActive );
+				this.uploadIndicator.textContent = f ? sprintf( i18n.uploadHint, f.name ) : '';
+			} else {
+				this.uploadIndicator.textContent = '';
+			}
+		}
+
+		filterNodes( nodes, query ) {
+			const matched = [];
+			nodes.forEach( ( node ) => {
+				const children = this.filterNodes( node.children || [], query );
+				const selfMatch = String( node.name || '' ).toLowerCase().includes( query );
+				if ( selfMatch || children.length > 0 ) {
+					matched.push( Object.assign( {}, node, { children } ) );
+				}
+			} );
+			return matched;
+		}
+
+		buildSystemRow( id, label, count, iconName ) {
+			const li = document.createElement( 'li' );
+			li.className = 'mkmf-node';
+
+			const row = document.createElement( 'div' );
+			row.className = 'mkmf-node-row' + ( this.activeFolder === String( id ) ? ' is-active' : '' );
+			row.dataset.folderId = String( id );
+
+			const icon = document.createElement( 'span' );
+			icon.className = 'mkmf-folder-icon';
+			icon.appendChild( createSvgIcon( iconName ) );
+
+			const text = document.createElement( 'span' );
+			text.className = 'mkmf-node-label';
+			text.textContent = label;
+
+			const badge = document.createElement( 'span' );
+			badge.className = 'mkmf-count-badge';
+			badge.textContent = String( count );
+
+			row.appendChild( icon );
+			row.appendChild( text );
+			row.appendChild( badge );
+
+			row.addEventListener( 'click', () => this.selectFolder( id ) );
+
+			// Allow dropping items on Uncategorized (-1) or folders on All (move to root).
+			this.bindDropTarget( row, id === '-1' ? 0 : 'root' );
+
+			li.appendChild( row );
+			return li;
+		}
+
+		buildFolderNode( node ) {
+			const li = document.createElement( 'li' );
+			li.className = 'mkmf-node';
+			li.dataset.id = String( node.id );
+
+			const hasChildren = Array.isArray( node.children ) && node.children.length > 0;
+			const isExpanded = this.searchTerm !== '' || state.expanded.has( Number( node.id ) );
+
+			if ( this.renamingId === Number( node.id ) ) {
+				li.appendChild( this.buildInlineRenameRow( node ) );
+			} else {
+				const row = document.createElement( 'div' );
+				row.className = 'mkmf-node-row' + ( this.activeFolder === String( node.id ) ? ' is-active' : '' );
+				row.dataset.folderId = String( node.id );
+				row.draggable = true;
+
+				// Caret
+				const caret = document.createElement( 'span' );
+				caret.className = 'mkmf-caret' + ( hasChildren ? ( isExpanded ? ' is-open' : '' ) : ' is-empty' );
+				caret.appendChild( createSvgIcon( 'caret' ) );
+				if ( hasChildren ) {
+					caret.addEventListener( 'click', ( e ) => {
+						e.stopPropagation();
+						const nid = Number( node.id );
+						if ( state.expanded.has( nid ) ) {
+							state.expanded.delete( nid );
+						} else {
+							state.expanded.add( nid );
+						}
+						persistState();
+						this.renderTree();
+					} );
+				}
+
+				// Folder icon
+				const icon = document.createElement( 'span' );
+				icon.className = 'mkmf-folder-icon';
+				icon.appendChild( createSvgIcon( 'folder' ) );
+
+				row.appendChild( caret );
+				row.appendChild( icon );
+
+				if ( isValidHexColor( node.color ) ) {
+					const dot = document.createElement( 'span' );
+					dot.className = 'mkmf-color-dot';
+					dot.style.backgroundColor = node.color;
+					row.appendChild( dot );
+				}
+
+				const label = document.createElement( 'span' );
+				label.className = 'mkmf-node-label';
+				label.textContent = node.name;
+				label.title = node.name;
+				row.appendChild( label );
+
+				const badge = document.createElement( 'span' );
+				badge.className = 'mkmf-count-badge';
+				badge.textContent = String( node.count || 0 );
+				row.appendChild( badge );
+
+				// Quick hover actions
+				const actions = document.createElement( 'span' );
+				actions.className = 'mkmf-node-actions';
+
+				actions.appendChild(
+					this.buildMiniBtn( 'plus', i18n.newSubfolder, '', ( e ) => {
+						e.stopPropagation();
+						state.expanded.add( Number( node.id ) );
+						this.inlineParentId = Number( node.id );
+						this.renamingId = null;
+						this.renderTree();
+					} )
+				);
+
+				actions.appendChild(
+					this.buildMiniBtn( 'edit', i18n.rename, '', ( e ) => {
+						e.stopPropagation();
+						this.renamingId = Number( node.id );
+						this.inlineParentId = null;
+						this.renderTree();
+					} )
+				);
+
+				actions.appendChild(
+					this.buildMiniBtn( 'palette', i18n.color, '', ( e ) => {
+						e.stopPropagation();
+						openColorPopover( e.currentTarget, node, ( hex ) => {
+							apiRequest( '/folders/' + node.id, 'PATCH', { color: hex } )
+								.then( updateTreeFromResponse )
+								.catch( ( err ) => showToast( err.message, true ) );
+						} );
+					} )
+				);
+
+				if ( Number( node.count ) > 0 ) {
+					actions.appendChild(
+						this.buildMiniBtn( 'zip', i18n.downloadZip, '', ( e ) => {
+							e.stopPropagation();
+							window.location.href =
+								config.restUrl + '/folders/' + node.id + '/zip?_wpnonce=' + encodeURIComponent( config.nonce );
+						} )
+					);
+				}
+
+				actions.appendChild(
+					this.buildMiniBtn( 'trash', i18n.delete, 'is-danger', ( e ) => {
+						e.stopPropagation();
+						openConfirmDelete( node, () => {
+							apiRequest( '/folders/' + node.id, 'DELETE' )
+								.then( ( data ) => {
+									if ( this.activeFolder === String( node.id ) ) {
+										this.selectFolder( 'all' );
+									}
+									updateTreeFromResponse( data );
+									this.onRefreshMedia();
+									showToast( i18n.folderDeleted );
+								} )
+								.catch( ( err ) => showToast( err.message, true ) );
+						} );
+					} )
+				);
+
+				row.appendChild( actions );
+
+				row.addEventListener( 'click', () => this.selectFolder( node.id ) );
+
+				// Right-click desktop context menu
+				row.addEventListener( 'contextmenu', ( e ) => {
+					e.preventDefault();
+					e.stopPropagation();
+					const menuItems = [
+						{
+							icon: 'plus',
+							label: i18n.newSubfolder || 'New Subfolder',
+							onClick: () => {
+								state.expanded.add( Number( node.id ) );
+								this.inlineParentId = Number( node.id );
+								this.renamingId = null;
+								this.renderTree();
+							},
+						},
+						{
+							icon: 'edit',
+							label: i18n.rename || 'Rename',
+							onClick: () => {
+								this.renamingId = Number( node.id );
+								this.inlineParentId = null;
+								this.renderTree();
+							},
+						},
+						{
+							icon: 'palette',
+							label: i18n.color || 'Color Tag',
+							onClick: () => {
+								openColorPopover( row, node, ( hex ) => {
+									apiRequest( '/folders/' + node.id, 'PATCH', { color: hex } )
+										.then( updateTreeFromResponse )
+										.catch( ( err ) => showToast( err.message, true ) );
+								} );
+							},
+						},
+					];
+					if ( Number( node.count ) > 0 ) {
+						menuItems.push( {
+							icon: 'zip',
+							label: i18n.downloadZip || 'Download ZIP',
+							onClick: () => {
+								window.location.href =
+									config.restUrl +
+									'/folders/' +
+									node.id +
+									'/zip?_wpnonce=' +
+									encodeURIComponent( config.nonce ) +
+									( state.includeChildren ? '&include_children=true' : '' );
+							},
+						} );
+					}
+					menuItems.push( { divider: true } );
+					menuItems.push( {
+						icon: 'trash',
+						label: i18n.delete || 'Delete',
+						danger: true,
+						onClick: () => {
+							openConfirmDelete( node, () => {
+								apiRequest( '/folders/' + node.id, 'DELETE' )
+									.then( ( data ) => {
+										if ( this.activeFolder === String( node.id ) ) {
+											this.selectFolder( 'all' );
+										}
+										updateTreeFromResponse( data );
+										this.onRefreshMedia();
+										showToast( i18n.folderDeleted );
+									} )
+									.catch( ( err ) => showToast( err.message, true ) );
+							} );
+						},
+					} );
+					openContextMenu( e, menuItems );
+				} );
+
+				// Drag folder to reparent
+				row.addEventListener( 'dragstart', ( e ) => {
+					state.dragPayload = { type: 'folder', id: Number( node.id ) };
+					e.dataTransfer.effectAllowed = 'move';
+					e.dataTransfer.setData( 'text/plain', 'mkmf-folder:' + node.id );
+				} );
+
+				row.addEventListener( 'dragend', () => {
+					state.dragPayload = null;
+					document.querySelectorAll( '.mkmf-node-row.is-drop-target' ).forEach( ( el ) => {
+						el.classList.remove( 'is-drop-target' );
+					} );
+				} );
+
+				// Drop attachments or other folders onto this folder
+				this.bindDropTarget( row, Number( node.id ) );
+
+				li.appendChild( row );
+			}
+
+			// Children list
+			if ( hasChildren || this.inlineParentId === Number( node.id ) ) {
+				const ul = document.createElement( 'ul' );
+				ul.className = 'mkmf-children' + ( isExpanded || this.inlineParentId === Number( node.id ) ? '' : ' is-collapsed' );
+
+				if ( this.inlineParentId === Number( node.id ) ) {
+					ul.appendChild( this.buildInlineCreateRow( Number( node.id ) ) );
+				}
+
+				( node.children || [] ).forEach( ( child ) => {
+					ul.appendChild( this.buildFolderNode( child ) );
+				} );
+
+				li.appendChild( ul );
+			}
+
+			return li;
+		}
+
+		buildMiniBtn( iconName, title, extraClass, onClick ) {
+			const btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'mkmf-mini-btn' + ( extraClass ? ' ' + extraClass : '' );
+			btn.title = title || '';
+			btn.appendChild( createSvgIcon( iconName ) );
+			btn.addEventListener( 'click', onClick );
+			return btn;
+		}
+
+		buildInlineCreateRow( parentId ) {
+			const li = document.createElement( 'li' );
+			const form = document.createElement( 'form' );
+			form.className = 'mkmf-inline-form';
+
+			const input = document.createElement( 'input' );
+			input.type = 'text';
+			input.className = 'mkmf-inline-input';
+			input.placeholder = i18n.enterFolderName || 'Folder name';
+
+			const close = () => {
+				this.inlineParentId = null;
+				this.renderTree();
+			};
+
+			form.addEventListener( 'submit', ( e ) => {
+				e.preventDefault();
+				const name = input.value.trim();
+				if ( ! name ) {
+					close();
+					return;
+				}
+				apiRequest( '/folders', 'POST', { name, parent: parentId } )
+					.then( ( data ) => {
+						this.inlineParentId = null;
+						if ( parentId > 0 ) {
+							state.expanded.add( parentId );
+							persistState();
+						}
+						updateTreeFromResponse( data );
+						showToast( i18n.folderCreated );
+					} )
+					.catch( ( err ) => showToast( err.message, true ) );
+			} );
+
+			input.addEventListener( 'keydown', ( e ) => {
+				if ( e.key === 'Escape' ) {
+					close();
+				}
+			} );
+
+			input.addEventListener( 'blur', () => {
+				if ( ! input.value.trim() ) {
+					close();
+				}
+			} );
+
+			form.appendChild( input );
+			li.appendChild( form );
+			window.setTimeout( () => input.focus(), 10 );
+			return li;
+		}
+
+		buildInlineRenameRow( node ) {
+			const form = document.createElement( 'form' );
+			form.className = 'mkmf-inline-form';
+
+			const input = document.createElement( 'input' );
+			input.type = 'text';
+			input.className = 'mkmf-inline-input';
+			input.value = node.name;
+
+			const close = () => {
+				this.renamingId = null;
+				this.renderTree();
+			};
+
+			form.addEventListener( 'submit', ( e ) => {
+				e.preventDefault();
+				const name = input.value.trim();
+				if ( ! name || name === node.name ) {
+					close();
+					return;
+				}
+				apiRequest( '/folders/' + node.id, 'PATCH', { name } )
+					.then( ( data ) => {
+						this.renamingId = null;
+						updateTreeFromResponse( data );
+						showToast( i18n.folderRenamed );
+					} )
+					.catch( ( err ) => showToast( err.message, true ) );
+			} );
+
+			input.addEventListener( 'keydown', ( e ) => {
+				if ( e.key === 'Escape' ) {
+					close();
+				}
+			} );
+
+			input.addEventListener( 'blur', close );
+
+			form.appendChild( input );
+			window.setTimeout( () => {
+				input.focus();
+				input.select();
+			}, 10 );
+			return form;
+		}
+
+		bindDropTarget( rowEl, targetId ) {
+			rowEl.addEventListener( 'dragover', ( e ) => {
+				if ( ! state.dragPayload ) {
+					return;
+				}
+				if ( targetId === 'root' && state.dragPayload.type !== 'folder' ) {
+					return;
+				}
+				if ( state.dragPayload.type === 'folder' && Number( state.dragPayload.id ) === Number( targetId ) ) {
+					return;
+				}
+				e.preventDefault();
+				e.dataTransfer.dropEffect = 'move';
+				rowEl.classList.add( 'is-drop-target' );
+			} );
+
+			rowEl.addEventListener( 'dragleave', () => {
+				rowEl.classList.remove( 'is-drop-target' );
+			} );
+
+			rowEl.addEventListener( 'drop', ( e ) => {
+				e.preventDefault();
+				rowEl.classList.remove( 'is-drop-target' );
+				const payload = state.dragPayload;
+				state.dragPayload = null;
+				if ( ! payload ) {
+					return;
+				}
+
+				if ( payload.type === 'attachments' && targetId !== 'root' ) {
+					const folderId = Number( targetId );
+					const folderName =
+						folderId === 0
+							? i18n.uncategorized || 'Uncategorized'
+							: ( findFolderById( folderId ) || {} ).name || '';
+					apiRequest( '/assign', 'POST', {
+						folder_id: folderId,
+						attachment_ids: payload.ids,
+					} )
+						.then( ( data ) => {
+							updateTreeFromResponse( data );
+							this.onRefreshMedia();
+							showToast( sprintf( i18n.movedSuccess, payload.ids.length, folderName ) );
+						} )
+						.catch( ( err ) => showToast( err.message, true ) );
+				} else if ( payload.type === 'folder' ) {
+					const newParent = targetId === 'root' ? 0 : Number( targetId );
+					if ( newParent === Number( payload.id ) ) {
+						return;
+					}
+					apiRequest( '/folders/' + payload.id, 'PATCH', { parent: newParent } )
+						.then( ( data ) => {
+							if ( newParent > 0 ) {
+								state.expanded.add( newParent );
+								persistState();
+							}
+							updateTreeFromResponse( data );
+						} )
+						.catch( ( err ) => showToast( err.message, true ) );
+				}
+			} );
+		}
+	}
+
+	/* ======================================================================
+	   Attachment Drag & Drop Support (Grid, Modal, List Mode)
+	   ====================================================================== */
+
+	let dragBadgeEl = null;
+
+	function getDragBadge() {
+		if ( ! dragBadgeEl ) {
+			dragBadgeEl = document.createElement( 'div' );
+			dragBadgeEl.className = 'mkmf-drag-badge';
+			document.body.appendChild( dragBadgeEl );
+		}
+		return dragBadgeEl;
+	}
+
+	function enableAttachmentDragging( rootEl ) {
+		const markDraggable = ( scope ) => {
+			scope.querySelectorAll( '.attachment:not([draggable="true"])' ).forEach( ( item ) => {
+				item.setAttribute( 'draggable', 'true' );
+			} );
+		};
+
+		markDraggable( rootEl );
+
+		const observer = new window.MutationObserver( () => markDraggable( rootEl ) );
+		observer.observe( rootEl, { childList: true, subtree: true } );
+
+		rootEl.addEventListener( 'dragstart', ( e ) => {
+			const attEl = e.target.closest( '.attachment[data-id]' );
+			if ( ! attEl ) {
+				return;
+			}
+			const clickedId = Number( attEl.dataset.id );
+			if ( ! clickedId ) {
+				return;
+			}
+
+			let ids = [ clickedId ];
+			if ( attEl.classList.contains( 'selected' ) ) {
+				const selected = Array.from( rootEl.querySelectorAll( '.attachment.selected[data-id]' ) )
+					.map( ( el ) => Number( el.dataset.id ) )
+					.filter( ( n ) => n > 0 );
+				if ( selected.length > 0 ) {
+					ids = selected;
+				}
+			}
+
+			state.dragPayload = { type: 'attachments', ids };
+			e.dataTransfer.effectAllowed = 'move';
+			e.dataTransfer.setData( 'text/plain', 'mkmf-attachments:' + ids.join( ',' ) );
+
+			const badge = getDragBadge();
+			badge.textContent = sprintf( i18n.movingItems, ids.length );
+			e.dataTransfer.setDragImage( badge, 20, 16 );
+		} );
+
+		rootEl.addEventListener( 'dragend', () => {
+			state.dragPayload = null;
+			document.querySelectorAll( '.mkmf-node-row.is-drop-target' ).forEach( ( el ) => {
+				el.classList.remove( 'is-drop-target' );
+			} );
+		} );
+
+		return observer;
+	}
+
+	/* ======================================================================
+	   wp.media Integration (Grid Mode + Every wp.media Modal)
+	   ====================================================================== */
+
+	function hookWpMedia() {
+		if ( typeof window.wp === 'undefined' || ! window.wp.media || ! window.wp.media.view ) {
+			return;
+		}
+
+		// Upload-to-active-folder hook via wp.Uploader
+		if ( window.wp.Uploader && window.wp.Uploader.prototype && ! window.wp.Uploader.prototype._mkmfPatched ) {
+			const origUploaderInit = window.wp.Uploader.prototype.init;
+			window.wp.Uploader.prototype._mkmfPatched = true;
+			window.wp.Uploader.prototype.init = function () {
+				origUploaderInit.apply( this, arguments );
+				if ( this.uploader ) {
+					this.uploader.bind( 'BeforeUpload', ( up ) => {
+						const active = Number( state.activeFolder );
+						if ( active > 0 ) {
+							up.settings.multipart_params = up.settings.multipart_params || {};
+							up.settings.multipart_params.mkmf_folder = active;
+						} else if ( up.settings.multipart_params && up.settings.multipart_params.mkmf_folder ) {
+							delete up.settings.multipart_params.mkmf_folder;
+						}
+					} );
+					this.uploader.bind( 'UploadComplete', () => {
+						window.setTimeout( () => loadTree( true ), 450 );
+					} );
+				}
+			};
+		}
+
+		// Extend wp.media.view.AttachmentsBrowser to inject sidebar into Grid & Modals
+		const AttachmentsBrowser = window.wp.media.view.AttachmentsBrowser;
+		if ( ! AttachmentsBrowser || AttachmentsBrowser.prototype._mkmfPatched ) {
+			return;
+		}
+
+		const origRender = AttachmentsBrowser.prototype.render;
+		const origDispose = AttachmentsBrowser.prototype.dispose;
+
+		AttachmentsBrowser.prototype._mkmfPatched = true;
+
+		AttachmentsBrowser.prototype.render = function () {
+			const ret = origRender.apply( this, arguments );
+
+			if ( ! this._mkmfSidebar ) {
+				const applyCollectionQuery = ( folderId ) => {
+					if ( this.collection && this.collection.props ) {
+						this.collection.props.set( {
+							mkmf_folder: folderId,
+							mkmf_sort: state.mediaSort,
+							mkmf_include_children: state.includeChildren ? '1' : '0',
+						} );
+						if ( typeof this.collection.more === 'function' ) {
+							this.collection.reset();
+							this.collection.more();
+						}
+					}
+				};
+
+				this._mkmfSidebar = new SidebarInstance( {
+					container: this.el,
+					initialFolder: state.activeFolder || 'all',
+					onSelect: ( folderId ) => {
+						applyCollectionQuery( folderId );
+					},
+					onQueryChange: () => {
+						applyCollectionQuery( this._mkmfSidebar.activeFolder );
+					},
+					onRefreshMedia: () => {
+						if ( this.collection && this.collection.props ) {
+							this.collection.props.set( { mkmf_ts: Date.now() } );
+						}
+					},
+				} );
+				this._mkmfDragObserver = enableAttachmentDragging( this.el );
+			}
+
+			this.el.classList.add( 'mkmf-has-sidebar' );
+			if ( ! this.el.contains( this._mkmfSidebar.el ) ) {
+				this.el.insertBefore( this._mkmfSidebar.el, this.el.firstChild );
+			}
+			this._mkmfSidebar.syncCollapsedUI();
+
+			return ret;
+		};
+
+		AttachmentsBrowser.prototype.dispose = function () {
+			if ( this._mkmfDragObserver ) {
+				this._mkmfDragObserver.disconnect();
+				this._mkmfDragObserver = null;
+			}
+			if ( this._mkmfSidebar ) {
+				this._mkmfSidebar.destroy();
+				this._mkmfSidebar = null;
+			}
+			return origDispose.apply( this, arguments );
+		};
+	}
+
+	/* ======================================================================
+	   upload.php?mode=list Sidebar Integration
+	   ====================================================================== */
+
+	function initListModeSidebar() {
+		if ( ! config.isListMode ) {
+			return;
+		}
+		const form = document.getElementById( 'posts-filter' );
+		if ( ! form || form.closest( '.mkmf-list-layout' ) ) {
+			return;
+		}
+
+		const layout = document.createElement( 'div' );
+		layout.className = 'mkmf-list-layout';
+
+		const main = document.createElement( 'div' );
+		main.className = 'mkmf-list-main';
+
+		form.parentNode.insertBefore( layout, form );
+		main.appendChild( form );
+
+		const sidebar = new SidebarInstance( {
+			container: layout,
+			initialFolder: config.currentList || 'all',
+			onSelect: ( folderId ) => {
+				const url = new window.URL( config.uploadUrl );
+				url.searchParams.set( 'mode', 'list' );
+				if ( folderId && folderId !== 'all' ) {
+					url.searchParams.set( 'mkmf_folder', folderId );
+				}
+				if ( state.includeChildren ) {
+					url.searchParams.set( 'mkmf_include_children', '1' );
+				}
+				window.location.href = url.toString();
+			},
+			onRefreshMedia: () => {
+				window.location.reload();
+			},
+		} );
+
+		layout.appendChild( sidebar.el );
+		layout.appendChild( main );
+
+		// Allow dragging rows in List Mode into folders
+		const tbody = document.getElementById( 'the-list' );
+		if ( tbody ) {
+			tbody.querySelectorAll( 'tr[id^="post-"]' ).forEach( ( tr ) => {
+				tr.setAttribute( 'draggable', 'true' );
+				tr.addEventListener( 'dragstart', ( e ) => {
+					const attId = Number( tr.id.replace( 'post-', '' ) );
+					if ( ! attId ) {
+						return;
+					}
+					const checked = Array.from( tbody.querySelectorAll( 'input[name="media[]"]:checked' ) )
+						.map( ( cb ) => Number( cb.value ) )
+						.filter( ( n ) => n > 0 );
+					const ids = checked.includes( attId ) ? checked : [ attId ];
+					state.dragPayload = { type: 'attachments', ids };
+					e.dataTransfer.effectAllowed = 'move';
+					const badge = getDragBadge();
+					badge.textContent = sprintf( i18n.movingItems, ids.length );
+					e.dataTransfer.setDragImage( badge, 20, 16 );
+				} );
+			} );
+		}
+	}
+
+	/* ======================================================================
+	   Attachment Details Panel Sync
+	   ====================================================================== */
+
+	if ( typeof window.jQuery === 'function' ) {
+		window.jQuery( document ).on( 'ajaxComplete', ( _event, _xhr, settings ) => {
+			if (
+				settings &&
+				typeof settings.data === 'string' &&
+				settings.data.includes( 'action=save-attachment-compat' ) &&
+				settings.data.includes( 'mkmf_folder' )
+			) {
+				window.setTimeout( () => loadTree( true ), 200 );
+			}
+		} );
+	}
+
+	/* ======================================================================
+	   Bootstrap
+	   ====================================================================== */
+
+	hookWpMedia();
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', () => {
+			hookWpMedia();
+			initListModeSidebar();
+		} );
+	} else {
+		initListModeSidebar();
+	}
+} )( window, document );

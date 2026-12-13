@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Moksa Folder Gallery — Responsive CSS Grid
+   ========================================================================== */
+
+.mkmf-folder-gallery {
+	display: grid;
+	grid-template-columns: repeat(var(--mkmf-cols, 3), minmax(0, 1fr));
+	gap: 14px;
+	margin: 1.5em 0;
+}
+
+@media (max-width: 900px) {
+	.mkmf-folder-gallery {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 520px) {
+	.mkmf-folder-gallery {
+		grid-template-columns: 1fr;
+	}
+}
+
+.mkmf-gallery-item {
+	margin: 0;
+	background: #f8fafc;
+	border-radius: 8px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.mkmf-gallery-link {
+	display: block;
+	line-height: 0;
+}
+
+.mkmf-gallery-item img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.2s ease;
+}
+
+.mkmf-gallery-link:hover img {
+	transform: scale(1.03);
+}
+
+.mkmf-gallery-caption {
+	padding: 8px 10px;
+	font-size: 13px;
+	color: #475569;
+	line-height: 1.4;
+}
+
+.mkmf-gallery-empty {
+	padding: 20px;
+	border: 1px dashed #cbd5e1;
+	border-radius: 8px;
+	color: #64748b;
+	text-align: center;
+	font-size: 14px;
+}

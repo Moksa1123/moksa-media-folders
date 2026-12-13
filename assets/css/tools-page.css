@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Moksa Media Folders — Admin Tools & Migration Page
+   ========================================================================== */
+
+.mkmf-tools-wrap {
+	max-width: 1140px;
+	margin: 20px 20px 40px 0;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+	color: #0f172a;
+}
+
+.mkmf-tools-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	flex-wrap: wrap;
+	margin-bottom: 20px;
+	padding: 20px 24px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.mkmf-tools-header h1 {
+	margin: 0 0 4px;
+	padding: 0;
+	font-size: 21px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.mkmf-tools-subtitle {
+	margin: 0;
+	font-size: 13.5px;
+	color: #64748b;
+}
+
+.mkmf-tools-stats {
+	display: flex;
+	gap: 10px;
+}
+
+.mkmf-stat-pill {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 88px;
+	padding: 10px 14px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+}
+
+.mkmf-stat-value {
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.1;
+	color: #2563eb;
+	font-variant-numeric: tabular-nums;
+}
+
+.mkmf-stat-label {
+	margin-top: 4px;
+	font-size: 11.5px;
+	color: #64748b;
+}
+
+.mkmf-tools-notice {
+	padding: 12px 16px;
+	border-radius: 8px;
+	margin-bottom: 16px;
+	font-size: 13.5px;
+	font-weight: 500;
+	border: 1px solid #bfdbfe;
+	background: #eff6ff;
+	color: #1e40af;
+}
+
+.mkmf-tools-notice.is-success {
+	border-color: #a7f3d0;
+	background: #ecfdf5;
+	color: #065f46;
+}
+
+.mkmf-tools-notice.is-error {
+	border-color: #fecaca;
+	background: #fef2f2;
+	color: #991b1b;
+}
+
+.mkmf-tools-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+
+@media (max-width: 960px) {
+	.mkmf-tools-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.mkmf-card {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 20px 22px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.mkmf-card-wide {
+	grid-column: 1 / -1;
+}
+
+.mkmf-card-head h2 {
+	margin: 0 0 6px;
+	font-size: 16px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.mkmf-card-head p {
+	margin: 0 0 16px;
+	font-size: 13px;
+	line-height: 1.55;
+	color: #64748b;
+}
+
+/* Sources grid */
+.mkmf-sources-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 12px;
+}
+
+.mkmf-source-card {
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 14px;
+	background: #f8fafc;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.mkmf-source-card.is-detected {
+	background: #ffffff;
+	border-color: #93c5fd;
+	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+}
+
+.mkmf-source-top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 13.5px;
+}
+
+.mkmf-badge {
+	font-size: 11px;
+	font-weight: 600;
+	padding: 2px 7px;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+
+.mkmf-badge-ok {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.mkmf-badge-muted {
+	background: #e2e8f0;
+	color: #64748b;
+}
+
+.mkmf-source-meta {
+	font-size: 12px;
+	color: #475569;
+	display: flex;
+	gap: 6px;
+}
+
+/* JSON Porter */
+.mkmf-porter-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	align-items: flex-start;
+}
+
+.mkmf-import-box {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 14px;
+	background: #f8fafc;
+	border: 1px dashed #cbd5e1;
+	border-radius: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	align-items: flex-start;
+}
+
+.mkmf-file-label {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #334155;
+}
+
+/* Settings */
+.mkmf-settings-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	align-items: flex-start;
+}
+
+.mkmf-field {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.mkmf-field select {
+	max-width: 100%;
+	width: 100%;
+}
+
+.mkmf-checkbox-field label {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	cursor: pointer;
+}
+
+.mkmf-checkbox-field input[type="checkbox"] {
+	margin-top: 3px;
+}
+
+/* REST API Docs */
+.mkmf-api-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+}
+
+@media (max-width: 1024px) {
+	.mkmf-api-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.mkmf-api-block {
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 14px;
+	background: #f8fafc;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.mkmf-api-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.mkmf-api-title .mkmf-btn-copy {
+	margin-left: auto;
+}
+
+.mkmf-method {
+	font-size: 11px;
+	font-weight: 700;
+	padding: 2px 6px;
+	border-radius: 4px;
+	color: #ffffff;
+}
+
+.mkmf-method-post {
+	background: #2563eb;
+}
+
+.mkmf-method-get {
+	background: #059669;
+}
+
+.mkmf-api-desc {
+	margin: 0;
+	font-size: 12.5px;
+	color: #475569;
+	line-height: 1.45;
+}
+
+.mkmf-api-block pre {
+	margin: 0;
+	padding: 10px 12px;
+	background: #0f172a;
+	color: #e2e8f0;
+	border-radius: 8px;
+	font-size: 11.5px;
+	line-height: 1.5;
+	overflow-x: auto;
+}
+
+.mkmf-api-block pre code {
+	background: transparent;
+	color: inherit;
+	padding: 0;
+}
+
+.mkmf-field[hidden] {
+	display: none !important;
+}
