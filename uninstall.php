@@ -60,5 +60,6 @@ delete_option( 'mkmf_startup_folder_mode' );
 delete_option( 'mkmf_startup_folder_id' );
 delete_option( 'mkmf_user_based_folders' );
 delete_option( 'mkmf_sha1_scan_cursor' );
+delete_option( 'mkmf_folder_children' ); // Folder hierarchy cache kept by WordPress.
 delete_transient( 'mkmf_sha1_scan_ids' );
 delete_transient( 'mkmf_tree_cache' );

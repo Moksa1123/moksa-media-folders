@@ -3,7 +3,8 @@
  * Cross-site resilient JSON exporter and importer.
  *
  * Matches attachments across sites by relative `_wp_attached_file` path first,
- * then `_mkmf_sha1` digest, and finally original `attachment_id` as fallback.
+ * then `_mkmf_sha1` digest, and finally original `attachment_id` for exports of the same site
+ * when the file name matches and the content is not known to be different.
  *
  * @package MoksaMediaFolders
  */
@@ -32,7 +33,7 @@ final class JsonPorter {
 
 		foreach ( $tree['flat'] as $folder ) {
 			$folders[] = array(
-				'path'  => FolderRepository::get_folder_path( (int) $folder['id'] ),
+				'path'  => self::export_path( (int) $folder['id'] ),
 				'order' => (int) $folder['order'],
 				'color' => (string) $folder['color'],
 			);
@@ -59,7 +60,7 @@ final class JsonPorter {
 			}
 			$paths = array();
 			foreach ( $terms as $term_id ) {
-				$path = FolderRepository::get_folder_path( (int) $term_id );
+				$path = self::export_path( (int) $term_id );
 				if ( '' !== $path ) {
 					$paths[] = $path;
 				}
@@ -111,7 +112,7 @@ final class JsonPorter {
 				continue;
 			}
 			$path = sanitize_text_field( (string) $entry['path'] );
-			$res  = FolderRepository::ensure_path( $path, '/' );
+			$res  = self::ensure_export_path( $path );
 			if ( is_wp_error( $res ) ) {
 				continue;
 			}
@@ -143,6 +144,11 @@ final class JsonPorter {
 		$by_attached_file = self::index_attachments_by_meta( '_wp_attached_file' );
 		$by_sha1          = self::index_attachments_by_meta( Sha1Helper::META_KEY );
 
+		// Attachment IDs only identify a file on the site they were exported from. The file name has to match
+		// as well, because a site can be rebuilt under the same address with other IDs.
+		$source_url = isset( $payload['site_url'] ) && is_string( $payload['site_url'] ) ? $payload['site_url'] : '';
+		$same_site  = '' !== $source_url && self::comparable_url( $source_url ) === self::comparable_url( home_url() );
+
 		$matched_by_path = 0;
 		$matched_by_sha1 = 0;
 		$matched_by_id   = 0;
@@ -168,7 +174,7 @@ final class JsonPorter {
 			} elseif ( '' !== $sha1 && isset( $by_sha1[ $sha1 ] ) && 'attachment' === get_post_type( $by_sha1[ $sha1 ] ) ) {
 				$target_att_id = $by_sha1[ $sha1 ];
 				++$matched_by_sha1;
-			} elseif ( $orig_id > 0 && 'attachment' === get_post_type( $orig_id ) ) {
+			} elseif ( $same_site && $orig_id > 0 && 'attachment' === get_post_type( $orig_id ) && self::has_same_file_name( $orig_id, $attached_file ) && ! self::has_other_content( $orig_id, $sha1 ) ) {
 				$target_att_id = $orig_id;
 				++$matched_by_id;
 			} else {
@@ -183,7 +189,7 @@ final class JsonPorter {
 					continue;
 				}
 				if ( ! isset( $path_to_id[ $fpath ] ) ) {
-					$ensured = FolderRepository::ensure_path( $fpath, '/' );
+					$ensured = self::ensure_export_path( $fpath );
 					if ( ! is_wp_error( $ensured ) ) {
 						$path_to_id[ $fpath ] = (int) $ensured['folder_id'];
 						$folders_created     += (int) $ensured['created_count'];
@@ -210,6 +216,47 @@ final class JsonPorter {
 			'unmatched'       => $unmatched,
 			'tree'            => FolderRepository::get_tree( true ),
 		);
+	}
+
+	/**
+	 * Builds the slash-separated path used in export files. A slash inside a folder name is written as &#47;.
+	 */
+	private static function export_path( int $term_id ): string {
+		return implode( '/', str_replace( '/', '&#47;', FolderRepository::get_folder_names( $term_id ) ) );
+	}
+
+	/**
+	 * Creates or resolves the folders of a path taken from an export file.
+	 *
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private static function ensure_export_path( string $path ) {
+		return FolderRepository::ensure_segments( str_replace( '&#47;', '/', explode( '/', $path ) ) );
+	}
+
+	/**
+	 * Compares file names without folder and extension, so a file converted to another format still matches.
+	 */
+	private static function has_same_file_name( int $attachment_id, string $attached_file ): bool {
+		$local = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
+		return '' !== $attached_file && pathinfo( $local, PATHINFO_FILENAME ) === pathinfo( $attached_file, PATHINFO_FILENAME );
+	}
+
+	/**
+	 * Tells whether an attachment is known to be another file than the exported one.
+	 *
+	 * Without a digest on both sides the content is unknown, and the result is false.
+	 */
+	private static function has_other_content( int $attachment_id, string $sha1 ): bool {
+		if ( 1 !== preg_match( '/^[a-f0-9]{40}$/', $sha1 ) ) {
+			return false;
+		}
+		$local = Sha1Helper::get_or_compute( $attachment_id );
+		return '' !== $local && ! hash_equals( $local, $sha1 );
+	}
+
+	private static function comparable_url( string $url ): string {
+		return strtolower( untrailingslashit( (string) preg_replace( '#^https?://#i', '', trim( $url ) ) ) );
 	}
 
 	/**

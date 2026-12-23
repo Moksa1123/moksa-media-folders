@@ -126,7 +126,7 @@ final class ToolsPage {
 				<section class="mkmf-card mkmf-card-wide">
 					<div class="mkmf-card-head">
 						<h2><?php esc_html_e( 'One-Click Lossless Migration', 'moksa-media-folders' ); ?></h2>
-						<p><?php esc_html_e( 'Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin\'s data; nothing is changed or deleted there.', 'moksa-media-folders' ); ?></p>
+						<p><?php esc_html_e( 'Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin\'s data; nothing is changed or deleted there. Each file can be in one folder only: a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder.', 'moksa-media-folders' ); ?></p>
 					</div>
 					<div class="mkmf-sources-grid">
 						<?php foreach ( $sources as $src ) : ?>

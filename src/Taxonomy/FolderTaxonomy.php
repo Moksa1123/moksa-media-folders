@@ -348,18 +348,26 @@ final class FolderTaxonomy {
 		$current_id = ( is_array( $terms ) && ! empty( $terms ) ) ? (int) $terms[0] : 0;
 		$tree       = FolderRepository::get_tree();
 
-		$options_html  = '<option value="0"' . selected( $current_id, 0, false ) . '>';
+		$options_html = '';
+		if ( self::is_hidden_folder( $current_id ) ) {
+			// The user cannot see the folder this file is in. Saying so, without its name, keeps
+			// an unrelated edit from moving the file.
+			$options_html = '<option value="keep" selected="selected">' . esc_html__( 'Keep the current folder', 'moksa-media-folders' ) . '</option>';
+		}
+		$options_html .= '<option value="0"' . selected( $current_id, 0, false ) . '>';
 		$options_html .= esc_html__( 'Uncategorized', 'moksa-media-folders' );
 		$options_html .= '</option>';
 		$options_html .= self::build_select_options_html( $tree['folders'], (string) $current_id, 0 );
 
 		$select_html = sprintf(
-			'<select name="attachments[%1$d][mkmf_folder]" id="attachments-%1$d-mkmf_folder" class="mkmf-attachment-folder-select">%2$s</select>',
+			'<select name="attachments[%1$d][mkmf_folder_id]" id="attachments-%1$d-mkmf_folder_id" class="mkmf-attachment-folder-select">%2$s</select>',
 			(int) $post->ID,
 			$options_html
 		);
 
-		$form_fields['mkmf_folder'] = array(
+		// The key must differ from the taxonomy name: WordPress saves a field named after a
+		// taxonomy as term names, which would create a folder called "12".
+		$form_fields['mkmf_folder_id'] = array(
 			'label' => __( 'Folder', 'moksa-media-folders' ),
 			'input' => 'html',
 			'html'  => $select_html,
@@ -376,7 +384,7 @@ final class FolderTaxonomy {
 	 * @return array<string, mixed>
 	 */
 	public static function save_attachment_folder_field( array $post, array $attachment ): array {
-		if ( ! isset( $post['ID'] ) || ! array_key_exists( 'mkmf_folder', $attachment ) ) {
+		if ( ! isset( $post['ID'] ) || ! array_key_exists( 'mkmf_folder_id', $attachment ) ) {
 			return $post;
 		}
 
@@ -385,10 +393,29 @@ final class FolderTaxonomy {
 			return $post;
 		}
 
-		$folder_id = absint( $attachment['mkmf_folder'] );
+		if ( 'keep' === $attachment['mkmf_folder_id'] ) {
+			return $post;
+		}
+
+		$folder_id = absint( $attachment['mkmf_folder_id'] );
+		if ( 0 === $folder_id ) {
+			$terms = wp_get_object_terms( $attachment_id, MKMF_TAXONOMY, array( 'fields' => 'ids' ) );
+			if ( is_array( $terms ) && ! empty( $terms ) && self::is_hidden_folder( (int) $terms[0] ) ) {
+				return $post;
+			}
+		}
 		FolderRepository::assign_attachments( $folder_id, array( $attachment_id ), true );
 
 		return $post;
+	}
+
+	/**
+	 * Whether a folder exists but is not visible to the current user.
+	 *
+	 * @param int $folder_id Folder term ID, 0 for none.
+	 */
+	private static function is_hidden_folder( int $folder_id ): bool {
+		return $folder_id > 0 && ! FolderRepository::can_access_folder( $folder_id );
 	}
 
 	/**
@@ -463,7 +490,7 @@ final class FolderTaxonomy {
 	 * Outputs folder dropdown filter on upload.php?mode=list.
 	 */
 	public static function render_list_filter( string $post_type, string $which ): void {
-		if ( 'attachment' !== $post_type || 'top' !== $which ) {
+		if ( 'attachment' !== $post_type || 'bar' !== $which ) {
 			return;
 		}
 
@@ -627,6 +654,10 @@ final class FolderTaxonomy {
 		}
 		$badges = array();
 		foreach ( $terms as $term ) {
+			if ( FolderRepository::is_scoped_user() && ! FolderRepository::can_access_folder( (int) $term->term_id ) ) {
+				$badges[] = '<span class="mkmf-col-uncategorized">' . esc_html__( "Another user's folder", 'moksa-media-folders' ) . '</span>';
+				continue;
+			}
 			$color    = FolderRepository::sanitize_hex_color( (string) get_term_meta( $term->term_id, FolderRepository::META_COLOR, true ) );
 			$dot      = '' !== $color
 				? sprintf( '<span class="mkmf-col-dot" style="background-color:%s"></span>', esc_attr( $color ) )
@@ -642,7 +673,7 @@ final class FolderTaxonomy {
 				'<a class="mkmf-col-badge" href="%s">%s%s</a>',
 				esc_url( $url ),
 				$dot,
-				esc_html( $term->name )
+				esc_html( FolderRepository::display_name( $term ) )
 			);
 		}
 		echo wp_kses_post( implode( ' ', $badges ) );
@@ -661,7 +692,7 @@ final class FolderTaxonomy {
 			$actions[ 'mkmf_move_' . $folder['id'] ] = sprintf(
 				/* translators: %s: folder name */
 				__( 'Move to: %s', 'moksa-media-folders' ),
-				$folder['name']
+				esc_html( $folder['name'] )
 			);
 		}
 		return $actions;

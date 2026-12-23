@@ -622,6 +622,9 @@ final class FolderController {
 		}
 		$allowed_dir = trailingslashit( wp_normalize_path( $allowed_dir ) );
 
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
 		$tmp_zip = wp_tempnam( 'mkmf-folder-' . $folder_id . '.zip' );
 		if ( ! is_string( $tmp_zip ) || '' === $tmp_zip ) {
 			return new WP_Error(

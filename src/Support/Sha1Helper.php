@@ -18,6 +18,7 @@ final class Sha1Helper {
 	public const SCAN_IDS_TRANSIENT = 'mkmf_sha1_scan_ids';
 	public const SCAN_CURSOR_OPTION = 'mkmf_sha1_scan_cursor';
 	public const SCAN_BATCH         = 100;
+	public const META_CHUNK         = 500;
 
 	/**
 	 * Verifies that a resolved file path resides inside the WordPress uploads base directory.
@@ -66,19 +67,19 @@ final class Sha1Helper {
 	}
 
 	/**
-	 * Finds an existing readable attachment matching the given SHA-1 digest.
+	 * Finds an existing attachment matching the given SHA-1 digest.
 	 *
-	 * Ensures the physical file exists within uploads and checks read permissions
-	 * when requested so private attachments are not exposed across users.
+	 * Ensures the physical file exists within uploads. When requested, only attachments the
+	 * current user can edit are returned, so the caller can also file them into a folder.
 	 */
-	public static function find_attachment_by_sha1( string $sha1, int $file_size = 0, bool $require_read_cap = true ): int {
+	public static function find_attachment_by_sha1( string $sha1, int $file_size = 0, bool $require_edit_cap = true ): int {
 		$sha1 = strtolower( trim( $sha1 ) );
 		if ( 1 !== preg_match( '/^[a-f0-9]{40}$/', $sha1 ) ) {
 			return 0;
 		}
 
 		foreach ( self::find_indexed( $sha1 ) as $candidate_id ) {
-			if ( self::is_reusable_attachment( $candidate_id, $require_read_cap ) ) {
+			if ( self::is_reusable_attachment( $candidate_id, $require_edit_cap ) ) {
 				return $candidate_id;
 			}
 		}
@@ -94,7 +95,7 @@ final class Sha1Helper {
 				continue;
 			}
 			$computed = self::compute_and_store( $attachment_id );
-			if ( '' !== $computed && hash_equals( $sha1, $computed ) && self::is_reusable_attachment( $attachment_id, $require_read_cap ) ) {
+			if ( '' !== $computed && hash_equals( $sha1, $computed ) && self::is_reusable_attachment( $attachment_id, $require_edit_cap ) ) {
 				return $attachment_id;
 			}
 		}
@@ -173,16 +174,24 @@ final class Sha1Helper {
 		$cursor = (int) get_option( self::SCAN_CURSOR_OPTION, 0 );
 		$batch  = array();
 		$last   = $cursor;
-		foreach ( $all as $id ) {
-			if ( $id <= $cursor ) {
-				continue;
+		$todo   = array_filter( $all, static fn( int $id ): bool => $id > $cursor );
+
+		// Post meta is loaded in chunks and released from memory again. A shared object cache keeps its copy.
+		foreach ( array_chunk( $todo, self::META_CHUNK ) as $chunk ) {
+			update_meta_cache( 'post', $chunk );
+			foreach ( $chunk as $id ) {
+				$last = $id;
+				if ( '' === (string) get_post_meta( $id, self::META_KEY, true ) ) {
+					$batch[] = $id;
+				}
+				if ( count( $batch ) >= self::SCAN_BATCH ) {
+					break 2;
+				}
 			}
-			$last = $id;
-			if ( '' === (string) get_post_meta( $id, self::META_KEY, true ) ) {
-				$batch[] = $id;
-			}
-			if ( count( $batch ) >= self::SCAN_BATCH ) {
-				break;
+			if ( ! wp_using_ext_object_cache() ) {
+				wp_cache_delete_multiple( $chunk, 'post_meta' );
+			} elseif ( wp_cache_supports( 'flush_runtime' ) ) {
+				wp_cache_flush_runtime();
 			}
 		}
 
@@ -197,13 +206,13 @@ final class Sha1Helper {
 	}
 
 	/**
-	 * Verifies that an attachment exists on disk inside uploads and is readable by the caller.
+	 * Verifies that an attachment exists on disk inside uploads and can be edited by the caller.
 	 */
-	private static function is_reusable_attachment( int $attachment_id, bool $require_read_cap ): bool {
+	private static function is_reusable_attachment( int $attachment_id, bool $require_edit_cap ): bool {
 		if ( $attachment_id <= 0 || 'attachment' !== get_post_type( $attachment_id ) ) {
 			return false;
 		}
-		if ( $require_read_cap && ! current_user_can( 'read_post', $attachment_id ) ) {
+		if ( $require_edit_cap && ! current_user_can( 'edit_post', $attachment_id ) ) {
 			return false;
 		}
 		$path = get_attached_file( $attachment_id );

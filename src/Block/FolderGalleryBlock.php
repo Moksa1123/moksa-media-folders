@@ -121,7 +121,11 @@ final class FolderGalleryBlock {
 			$image_size = 'medium_large';
 		}
 
-		if ( $folder_id <= 0 ) {
+		// A preview can ask for any folder, so people who write posts need access to the media library to
+		// see one. Published content is shown to everyone.
+		$post       = get_post();
+		$is_preview = null === $post ? wp_is_serving_rest_request() : ! is_post_publicly_viewable( $post );
+		if ( $folder_id <= 0 || ( $is_preview && current_user_can( 'edit_posts' ) && ! current_user_can( 'upload_files' ) ) ) {
 			return '<div class="mkmf-gallery-empty">' . esc_html__( 'Please select a media folder.', 'moksa-media-folders' ) . '</div>';
 		}
 

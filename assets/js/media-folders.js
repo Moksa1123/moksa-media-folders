@@ -67,7 +67,7 @@
 		collapsed: false,
 		instances: new Set(),
 		dragPayload: null,
-		startupResolved: false,
+		treeTimer: 0,
 	};
 
 	function applySidebarWidth( width ) {
@@ -399,6 +399,15 @@
 			this.el.className = 'mkmf-sidebar';
 			this.el.setAttribute( 'aria-label', i18n.folders || 'Folders' );
 
+			// Runs after the folder rows have handled the event.
+			[ 'dragover', 'dragleave' ].forEach( ( type ) => {
+				this.el.addEventListener( type, ( e ) => {
+					if ( isOwnDrag( e ) ) {
+						e.stopPropagation();
+					}
+				} );
+			} );
+
 			this.buildShell();
 			this.syncCollapsedUI();
 			state.instances.add( this );
@@ -412,8 +421,7 @@
 					persistState();
 				}
 				this.renderTree();
-				if ( ! state.startupResolved && ! config.isListMode && this.activeFolder !== 'all' ) {
-					state.startupResolved = true;
+				if ( ! config.isListMode && this.activeFolder !== 'all' ) {
 					if ( typeof this.onSelect === 'function' ) {
 						this.onSelect( this.activeFolder );
 					}
@@ -1177,6 +1185,7 @@
 				if ( ! payload ) {
 					return;
 				}
+				e.stopPropagation();
 
 				if ( payload.type === 'attachments' && targetId !== 'root' ) {
 					const folderId = Number( targetId );
@@ -1216,6 +1225,31 @@
 	/* ======================================================================
 	   Attachment Drag & Drop Support (Grid, Modal, List Mode)
 	   ====================================================================== */
+
+	/**
+	 * True while a media item or a folder is being dragged. Files dragged in from the
+	 * computer never carry the text/plain type that these drags set.
+	 */
+	function isOwnDrag( e ) {
+		return Boolean( state.dragPayload && e.dataTransfer && Array.from( e.dataTransfer.types ).includes( 'text/plain' ) );
+	}
+
+	// The WordPress uploader covers the screen with "Drop files to upload" on every dragover it
+	// receives, whatever is being dragged. Keep these drags away from it so the folders stay
+	// reachable. On every dragleave it hides that cover again up to two seconds later, which would
+	// also hide it for a file dragged in from the computer by then. The sidebar does the same for
+	// its own rows, after they have handled the event.
+	[ 'dragover', 'dragleave' ].forEach( ( type ) => {
+		window.addEventListener(
+			type,
+			( e ) => {
+				if ( isOwnDrag( e ) && ! ( e.target instanceof window.Element && e.target.closest( '.mkmf-sidebar' ) ) ) {
+					e.stopPropagation();
+				}
+			},
+			true
+		);
+	} );
 
 	let dragBadgeEl = null;
 
@@ -1295,17 +1329,36 @@
 			window.wp.Uploader.prototype.init = function () {
 				origUploaderInit.apply( this, arguments );
 				if ( this.uploader ) {
-					this.uploader.bind( 'BeforeUpload', ( up ) => {
-						const active = Number( state.activeFolder );
-						if ( active > 0 ) {
+					// Each file keeps the folder that was open when it was added, even if another
+					// folder is opened before its turn to upload. The priority puts this ahead of
+					// the WordPress handler, which starts the upload right away.
+					this.uploader.bind(
+						'FilesAdded',
+						( _up, files ) => {
+							files.forEach( ( file ) => {
+								file.mkmfFolder = Number( state.activeFolder );
+							} );
+						},
+						null,
+						100
+					);
+					this.uploader.bind( 'BeforeUpload', ( up, file ) => {
+						if ( file.mkmfFolder > 0 ) {
 							up.settings.multipart_params = up.settings.multipart_params || {};
-							up.settings.multipart_params.mkmf_folder = active;
+							up.settings.multipart_params.mkmf_folder = file.mkmfFolder;
 						} else if ( up.settings.multipart_params && up.settings.multipart_params.mkmf_folder ) {
 							delete up.settings.multipart_params.mkmf_folder;
 						}
 					} );
+					// Fires once, after the last file. WordPress does not add new files to a list
+					// that is filtered by folder, so the list is loaded again.
 					this.uploader.bind( 'UploadComplete', () => {
-						window.setTimeout( () => loadTree( true ), 450 );
+						window.setTimeout( () => {
+							loadTree( true );
+							if ( ! config.isListMode ) {
+								state.instances.forEach( ( inst ) => inst.onRefreshMedia() );
+							}
+						}, 450 );
 					} );
 				}
 			};
@@ -1325,14 +1378,56 @@
 		AttachmentsBrowser.prototype.render = function () {
 			const ret = origRender.apply( this, arguments );
 
+			// "Edit gallery" and "Edit selection" use this view to show the chosen items, not the
+			// media library. Choosing a folder there would replace those items.
+			if ( this.collection instanceof window.wp.media.model.Selection ) {
+				return ret;
+			}
+
 			if ( ! this._mkmfSidebar ) {
+				// The server applies the chosen order. 'post__in' is the one value that keeps
+				// WordPress from sorting the results by date again in the browser. A list without
+				// a comparator can be reordered by hand, which would take over dragging to a
+				// folder, so the list gets one that leaves the order as it is.
+				const keepOrder = () => 0;
+
+				// "Date: Newest" is the WordPress default, so nothing is sent for it, and after
+				// another order was used the WordPress values are put back.
+				const orderProps = () => {
+					const list = this.collection;
+					if ( state.mediaSort !== 'date_desc' ) {
+						list.comparator = keepOrder;
+						return { mkmf_sort: state.mediaSort, orderby: 'post__in' };
+					}
+					if ( list.comparator !== keepOrder ) {
+						return { mkmf_sort: '' };
+					}
+					list.comparator = window.wp.media.model.Attachments.comparator;
+					return list.props.get( 'uploadedTo' )
+						? { mkmf_sort: '', orderby: 'menuOrder', order: 'ASC' }
+						: { mkmf_sort: '', orderby: 'date', order: 'DESC' };
+				};
+
+				// The media type filter changes the order, so the chosen one is put back.
+				this.listenTo( this.collection.props, 'change:orderby', ( props ) => {
+					if ( this.collection.comparator === keepOrder ) {
+						props.set( 'orderby', 'post__in' );
+					}
+				} );
+
 				const applyCollectionQuery = ( folderId ) => {
 					if ( this.collection && this.collection.props ) {
-						this.collection.props.set( {
+						const query = {
 							mkmf_folder: folderId,
-							mkmf_sort: state.mediaSort,
 							mkmf_include_children: state.includeChildren ? '1' : '0',
-						} );
+							...orderProps(),
+						};
+						// WordPress only loads again when a value changes, so clearing the list
+						// for an unchanged query would leave it empty.
+						if ( Object.keys( query ).every( ( key ) => this.collection.props.get( key ) === query[ key ] ) ) {
+							return;
+						}
+						this.collection.props.set( query );
 						if ( typeof this.collection.more === 'function' ) {
 							this.collection.reset();
 							this.collection.more();
@@ -1454,13 +1549,13 @@
 
 	if ( typeof window.jQuery === 'function' ) {
 		window.jQuery( document ).on( 'ajaxComplete', ( _event, _xhr, settings ) => {
+			const data = settings && typeof settings.data === 'string' ? settings.data : '';
 			if (
-				settings &&
-				typeof settings.data === 'string' &&
-				settings.data.includes( 'action=save-attachment-compat' ) &&
-				settings.data.includes( 'mkmf_folder' )
+				data.includes( 'action=delete-post' ) ||
+				( data.includes( 'action=save-attachment-compat' ) && data.includes( 'mkmf_folder_id' ) )
 			) {
-				window.setTimeout( () => loadTree( true ), 200 );
+				window.clearTimeout( state.treeTimer );
+				state.treeTimer = window.setTimeout( () => loadTree( true ), 200 );
 			}
 		} );
 	}

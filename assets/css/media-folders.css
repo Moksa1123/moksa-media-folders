@@ -49,8 +49,10 @@
 }
 
 /* Offset WordPress core toolbar & grid cleanly inside both upload.php and modals */
+/* With a "Load more" button WordPress positions the wrapper; with infinite scrolling, the list. */
 .attachments-browser.mkmf-has-sidebar > .media-toolbar,
-.attachments-browser.mkmf-has-sidebar > .attachments-wrapper > .attachments,
+.attachments-browser.mkmf-has-sidebar.has-load-more > .attachments-wrapper,
+.attachments-browser.mkmf-has-sidebar:not(.has-load-more) > .attachments-wrapper > .attachments,
 .attachments-browser.mkmf-has-sidebar > .attachments,
 .attachments-browser.mkmf-has-sidebar > .uploader-inline {
 	left: var(--mkmf-offset) !important;
@@ -67,6 +69,7 @@
 }
 
 .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar > .media-toolbar,
+.upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar > .attachments-wrapper,
 .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar > .attachments-wrapper > .attachments,
 .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar > .attachments,
 .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar > .uploader-inline {
@@ -821,6 +824,7 @@ body.mkmf-resizing {
 
 body.mkmf-resizing .attachments-browser.mkmf-has-sidebar .mkmf-sidebar,
 body.mkmf-resizing .attachments-browser.mkmf-has-sidebar > .media-toolbar,
+body.mkmf-resizing .attachments-browser.mkmf-has-sidebar > .attachments-wrapper,
 body.mkmf-resizing .attachments-browser.mkmf-has-sidebar > .attachments-wrapper > .attachments,
 body.mkmf-resizing .attachments-browser.mkmf-has-sidebar > .attachments,
 body.mkmf-resizing .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar,

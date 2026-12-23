@@ -107,7 +107,7 @@ final class FolderRepository {
 
 				$flat[] = array(
 					'id'       => (int) $term->term_id,
-					'name'     => (string) $term->name,
+					'name'     => self::display_name( $term ),
 					'slug'     => (string) $term->slug,
 					'parent'   => (int) $term->parent,
 					'order'    => '' !== $order ? (int) $order : 0,
@@ -255,7 +255,7 @@ final class FolderRepository {
 
 		$slug   = sanitize_title( $name ) . '-' . wp_generate_password( 4, false, false );
 		$result = wp_insert_term(
-			$name,
+			wp_slash( $name ),
 			MKMF_TAXONOMY,
 			array(
 				'parent' => $parent_id,
@@ -268,6 +268,7 @@ final class FolderRepository {
 		}
 
 		$term_id = (int) $result['term_id'];
+		update_term_meta( $term_id, self::META_AUTHOR, get_current_user_id() );
 		if ( '' !== $color ) {
 			update_term_meta( $term_id, self::META_COLOR, $color );
 		}
@@ -276,7 +277,19 @@ final class FolderRepository {
 			$order = self::next_order_for_parent( $parent_id );
 		}
 		update_term_meta( $term_id, self::META_ORDER, $order );
-		update_term_meta( $term_id, self::META_AUTHOR, get_current_user_id() );
+
+		// Simultaneous requests can each create the same folder. The first one is kept and the others,
+		// still empty, are removed again.
+		$first = self::find_sibling_by_name( $name, $parent_id );
+		if ( $first > 0 && $first !== $term_id ) {
+			wp_delete_term( $term_id, MKMF_TAXONOMY );
+			self::flush_cache();
+			return new \WP_Error(
+				'mkmf_duplicate_folder',
+				__( 'A folder with this name already exists at the same level.', 'moksa-media-folders' ),
+				array( 'status' => 409 )
+			);
+		}
 
 		self::flush_cache();
 
@@ -325,7 +338,7 @@ final class FolderRepository {
 					array( 'status' => 400 )
 				);
 			}
-			$update_args['name'] = $name;
+			$update_args['name'] = wp_slash( $name );
 		}
 
 		if ( array_key_exists( 'parent', $data ) ) {
@@ -419,6 +432,13 @@ final class FolderRepository {
 				array( 'status' => 403 )
 			);
 		}
+		if ( self::is_scoped_user() && self::holds_items_of_others( $term_id ) ) {
+			return new \WP_Error(
+				'mkmf_folder_in_use',
+				__( 'This folder contains folders or files of other users. Ask an administrator to delete it.', 'moksa-media-folders' ),
+				array( 'status' => 409 )
+			);
+		}
 
 		$result = wp_delete_term( $term_id, MKMF_TAXONOMY );
 		if ( is_wp_error( $result ) ) {
@@ -427,6 +447,26 @@ final class FolderRepository {
 
 		self::flush_cache();
 		return true;
+	}
+
+	/**
+	 * Checks whether deleting a folder would move folders or files the current user cannot manage.
+	 */
+	private static function holds_items_of_others( int $term_id ): bool {
+		$children = get_term_children( $term_id, MKMF_TAXONOMY );
+		foreach ( is_array( $children ) ? $children : array() as $child_id ) {
+			if ( ! self::can_access_folder( (int) $child_id ) ) {
+				return true;
+			}
+		}
+		$ids = self::get_attachment_ids_in_folders( array( $term_id ) );
+		_prime_post_caches( $ids, false, false );
+		foreach ( $ids as $att_id ) {
+			if ( ! current_user_can( 'edit_post', $att_id ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -509,11 +549,22 @@ final class FolderRepository {
 	 */
 	public static function ensure_path( string $path, string $delimiter = '/' ) {
 		$delimiter = '' !== $delimiter ? $delimiter : '/';
-		$segments  = array_values(
+		return self::ensure_segments( explode( $delimiter, $path ), $delimiter );
+	}
+
+	/**
+	 * Creates or resolves nested folders from a list of folder names, outermost first.
+	 *
+	 * @param string[] $names     Folder names.
+	 * @param string   $delimiter Delimiter used in the returned path.
+	 * @return array{folder_id: int, created_count: int, path: string, chain: array<int, array<string, mixed>>}|\WP_Error
+	 */
+	public static function ensure_segments( array $names, string $delimiter = '/' ) {
+		$segments = array_values(
 			array_filter(
 				array_map(
 					static fn( string $part ): string => sanitize_text_field( trim( $part ) ),
-					explode( $delimiter, $path )
+					$names
 				),
 				static fn( string $part ): bool => '' !== $part
 			)
@@ -546,11 +597,17 @@ final class FolderRepository {
 			} else {
 				$created = self::create_folder( $segment, $parent_id );
 				if ( is_wp_error( $created ) ) {
-					return $created;
+					// Another request may have created the same folder in the meantime.
+					$existing_id = 'mkmf_duplicate_folder' === $created->get_error_code() ? self::find_sibling_by_name( $segment, $parent_id ) : 0;
+					if ( $existing_id <= 0 ) {
+						return $created;
+					}
+					$created = self::format_folder( $existing_id );
+				} else {
+					++$created_count;
 				}
 				$node      = $created;
 				$parent_id = (int) $created['id'];
-				++$created_count;
 			}
 			$chain[] = $node;
 		}
@@ -564,28 +621,58 @@ final class FolderRepository {
 	}
 
 	/**
-	 * Finds a folder with an exact name under the given parent.
+	 * Returns a folder name as the user typed it. WordPress stores &, < and > in term names as HTML entities.
+	 */
+	public static function display_name( \WP_Term $term ): string {
+		return wp_specialchars_decode( $term->name, ENT_NOQUOTES );
+	}
+
+	/**
+	 * Finds a folder with an exact name under the given parent. When several match, the oldest one is returned.
 	 */
 	public static function find_sibling_by_name( string $name, int $parent_id ): int {
+		// The name in the form WordPress stores it.
+		$stored = wp_unslash( (string) sanitize_term_field( 'name', wp_slash( sanitize_text_field( trim( $name ) ) ), 0, MKMF_TAXONOMY, 'db' ) );
+
+		// Looked up by name, not by parent: a query by parent relies on the cached folder hierarchy, which
+		// can miss a folder that another request has just created.
 		$terms = get_terms(
 			array(
 				'taxonomy'   => MKMF_TAXONOMY,
 				'hide_empty' => false,
-				'parent'     => $parent_id,
+				'name'       => wp_slash( $stored ),
 			)
 		);
 		if ( ! is_array( $terms ) ) {
 			return 0;
 		}
+		$found = null;
 		foreach ( $terms as $term ) {
-			if ( self::is_scoped_user() && ! self::can_access_folder( (int) $term->term_id ) ) {
+			if ( (int) $term->parent !== $parent_id || $term->name !== $stored || ( null !== $found && $found->term_taxonomy_id < $term->term_taxonomy_id ) ) {
 				continue;
 			}
-			if ( $term->name === $name ) {
-				return (int) $term->term_id;
+			if ( self::is_scoped_user() ) {
+				self::wait_for_owner( (int) $term->term_id );
+				if ( ! self::can_access_folder( (int) $term->term_id ) ) {
+					continue;
+				}
 			}
+			$found = $term;
 		}
-		return 0;
+		return null !== $found ? (int) $found->term_id : 0;
+	}
+
+	/**
+	 * Waits up to 0.2 seconds for the owner of a folder that another request is creating right now.
+	 */
+	private static function wait_for_owner( int $term_id ): void {
+		for ( $i = 0; $i < 10; $i++ ) {
+			if ( '' !== get_term_meta( $term_id, self::META_AUTHOR, true ) ) {
+				return;
+			}
+			usleep( 20000 );
+			wp_cache_delete( $term_id, 'term_meta' );
+		}
 	}
 
 	/**
@@ -811,9 +898,18 @@ final class FolderRepository {
 	 * Builds the full slash-separated path for a folder term.
 	 */
 	public static function get_folder_path( int $term_id, string $delimiter = '/' ): string {
+		return implode( $delimiter, self::get_folder_names( $term_id ) );
+	}
+
+	/**
+	 * Returns the stored names from the top-level folder down to the given folder.
+	 *
+	 * @return string[]
+	 */
+	public static function get_folder_names( int $term_id ): array {
 		$term = get_term( $term_id, MKMF_TAXONOMY );
 		if ( ! ( $term instanceof \WP_Term ) ) {
-			return '';
+			return array();
 		}
 		$ancestors = array_reverse( get_ancestors( $term_id, MKMF_TAXONOMY, 'taxonomy' ) );
 		$parts     = array();
@@ -824,7 +920,7 @@ final class FolderRepository {
 			}
 		}
 		$parts[] = $term->name;
-		return implode( $delimiter, $parts );
+		return $parts;
 	}
 
 	/**
@@ -839,7 +935,7 @@ final class FolderRepository {
 		}
 		return array(
 			'id'     => (int) $term->term_id,
-			'name'   => (string) $term->name,
+			'name'   => self::display_name( $term ),
 			'slug'   => (string) $term->slug,
 			'parent' => (int) $term->parent,
 			'order'  => (int) get_term_meta( $term->term_id, self::META_ORDER, true ),
