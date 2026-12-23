@@ -383,7 +383,6 @@ final class FolderController {
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
 		$checked = wp_check_filetype_and_ext( $tmp_path, $orig_name );

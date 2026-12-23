@@ -38,19 +38,15 @@ final class JsonPorter {
 			);
 		}
 
-		$attachments = get_posts(
+		$foldered    = FolderRepository::get_all_foldered_attachment_ids();
+		$attachments = empty( $foldered ) ? array() : get_posts(
 			array(
 				'post_type'      => 'attachment',
 				'post_status'    => 'inherit',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
-				'tax_query'      => array(
-					array(
-						'taxonomy' => MKMF_TAXONOMY,
-						'operator' => 'EXISTS',
-					),
-				),
+				'post__in'       => $foldered,
 			)
 		);
 

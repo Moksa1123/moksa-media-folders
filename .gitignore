@@ -1,5 +1,7 @@
 vendor/
 node_modules/
-*.zip
 .phpunit.cache/
-composer.lock
+*.zip
+.DS_Store
+Thumbs.db
+dist/

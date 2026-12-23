@@ -16,6 +16,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class FolderTaxonomy {
 
+	/**
+	 * Largest number of matching files that can be sorted by file name or file size.
+	 */
+	public const SORT_LIMIT = 5000;
+
 	public static function init(): void {
 		add_action( 'init', array( self::class, 'register' ), 5 );
 		add_filter( 'ajax_query_attachments_args', array( self::class, 'filter_ajax_attachments_query' ) );
@@ -44,6 +49,8 @@ final class FolderTaxonomy {
 	}
 
 	public static function register(): void {
+		Sha1Helper::register();
+
 		$labels = array(
 			'name'              => __( 'Media Folders', 'moksa-media-folders' ),
 			'singular_name'     => __( 'Media Folder', 'moksa-media-folders' ),
@@ -69,8 +76,9 @@ final class FolderTaxonomy {
 				'show_admin_column'     => false,
 				'show_in_nav_menus'     => false,
 				'show_tagcloud'         => false,
-				'show_in_rest'          => true,
-				'rest_base'             => 'moksa-folders',
+				// Folders are served only by the plugin's own REST routes, which check folder
+				// ownership; the core /wp/v2 terms and media endpoints would not.
+				'show_in_rest'          => false,
 				'query_var'             => false,
 				'rewrite'               => false,
 				'update_count_callback' => '_update_generic_term_count',
@@ -166,29 +174,83 @@ final class FolderTaxonomy {
 				$query_args['order']   = 'DESC';
 				break;
 			case 'filename_asc':
-				$query_args['meta_key'] = '_wp_attached_file';
-				$query_args['orderby']  = 'meta_value';
-				$query_args['order']    = 'ASC';
+				$query_args = self::apply_php_sort( $query_args, 'filename', false );
 				break;
 			case 'filename_desc':
-				$query_args['meta_key'] = '_wp_attached_file';
-				$query_args['orderby']  = 'meta_value';
-				$query_args['order']    = 'DESC';
+				$query_args = self::apply_php_sort( $query_args, 'filename', true );
 				break;
 			case 'size_desc':
-				FolderRepository::backfill_missing_filesizes( 200 );
-				$query_args['meta_key'] = FolderRepository::META_FILESIZE;
-				$query_args['orderby']  = 'meta_value_num';
-				$query_args['order']    = 'DESC';
+				$query_args = self::apply_php_sort( $query_args, 'size', true );
 				break;
 			case 'size_asc':
-				FolderRepository::backfill_missing_filesizes( 200 );
-				$query_args['meta_key'] = FolderRepository::META_FILESIZE;
-				$query_args['orderby']  = 'meta_value_num';
-				$query_args['order']    = 'ASC';
+				$query_args = self::apply_php_sort( $query_args, 'size', false );
 				break;
 		}
 
+		return $query_args;
+	}
+
+	/**
+	 * Sorts the matching attachments by file name or file size in PHP.
+	 *
+	 * The matching IDs are collected first (up to SORT_LIMIT); when there are more, the query
+	 * falls back to newest-first date order, as explained next to the sort menu.
+	 *
+	 * @param array<string, mixed> $query_args Query arguments, already limited to the folder.
+	 * @param string               $field      'filename' or 'size'.
+	 * @param bool                 $descending Whether to sort descending.
+	 * @return array<string, mixed>
+	 */
+	public static function apply_php_sort( array $query_args, string $field, bool $descending ): array {
+		$probe = $query_args;
+		unset( $probe['paged'], $probe['offset'], $probe['posts_per_archive_page'], $probe['nopaging'] );
+		$probe['post_type']              = 'attachment';
+		$probe['fields']                 = 'ids';
+		$probe['posts_per_page']         = self::SORT_LIMIT + 1;
+		$probe['no_found_rows']          = true;
+		$probe['orderby']                = 'ID';
+		$probe['order']                  = 'ASC';
+		$probe['update_post_term_cache'] = false;
+		if ( empty( $probe['post_status'] ) ) {
+			$probe['post_status'] = array( 'inherit', 'private' );
+		}
+
+		$ids = array_map( 'intval', get_posts( $probe ) );
+		if ( count( $ids ) > self::SORT_LIMIT ) {
+			$query_args['orderby'] = 'date';
+			$query_args['order']   = 'DESC';
+			return $query_args;
+		}
+
+		// Values are read from the primed meta cache directly: other plugins may filter
+		// get_post_metadata for every call, which is slow across thousands of files.
+		update_meta_cache( 'post', $ids );
+		$values = array();
+		foreach ( $ids as $id ) {
+			$meta = wp_cache_get( $id, 'post_meta' );
+			$meta = is_array( $meta ) ? $meta : array();
+			if ( 'size' === $field ) {
+				$raw           = $meta[ FolderRepository::META_FILESIZE ][0] ?? '';
+				$values[ $id ] = is_numeric( $raw ) ? (int) $raw : FolderRepository::get_attachment_filesize( $id );
+			} else {
+				$values[ $id ] = strtolower( wp_basename( (string) ( $meta['_wp_attached_file'][0] ?? '' ) ) );
+			}
+		}
+
+		usort(
+			$ids,
+			static function ( int $a, int $b ) use ( $values, $field, $descending ): int {
+				$cmp = 'size' === $field ? $values[ $a ] <=> $values[ $b ] : strnatcmp( (string) $values[ $a ], (string) $values[ $b ] );
+				if ( 0 === $cmp ) {
+					$cmp = $a <=> $b;
+				}
+				return $descending ? -$cmp : $cmp;
+			}
+		);
+
+		$query_args['post__in'] = empty( $ids ) ? array( 0 ) : $ids;
+		$query_args['orderby']  = 'post__in';
+		unset( $query_args['order'] );
 		return $query_args;
 	}
 
@@ -206,7 +268,7 @@ final class FolderTaxonomy {
 	}
 
 	/**
-	 * Applies folder tax_query clauses to an attachment query args array.
+	 * Limits attachment query arguments to the requested folder.
 	 *
 	 * @param array<string, mixed> $query_args       Query arguments.
 	 * @param string               $folder           '-1' for uncategorized, or positive term ID.
@@ -214,32 +276,8 @@ final class FolderTaxonomy {
 	 * @return array<string, mixed>
 	 */
 	public static function apply_folder_tax_query( array $query_args, string $folder, bool $include_children = false ): array {
-		$tax_query = isset( $query_args['tax_query'] ) && is_array( $query_args['tax_query'] )
-			? $query_args['tax_query']
-			: array();
-
-		if ( '-1' === $folder ) {
-			$tax_query[] = array(
-				'taxonomy' => MKMF_TAXONOMY,
-				'operator' => 'NOT EXISTS',
-			);
-		} else {
-			$term_id = absint( $folder );
-			if ( $term_id > 0 ) {
-				$tax_query[] = array(
-					'taxonomy'         => MKMF_TAXONOMY,
-					'field'            => 'term_id',
-					'terms'            => array( $term_id ),
-					'include_children' => $include_children,
-				);
-			}
-		}
-
-		if ( ! empty( $tax_query ) ) {
-			$query_args['tax_query'] = $tax_query;
-		}
-
-		return $query_args;
+		$folder_id = '-1' === $folder ? -1 : absint( $folder );
+		return FolderRepository::restrict_query_to_folder( $query_args, $folder_id, $include_children );
 	}
 
 	/**
@@ -502,39 +540,35 @@ final class FolderTaxonomy {
 			$query->set( 'author', get_current_user_id() );
 		}
 
-		if ( 'mkmf_filesize' === $query->get( 'orderby' ) ) {
-			FolderRepository::backfill_missing_filesizes( 200 );
-			$query->set( 'meta_key', FolderRepository::META_FILESIZE );
-			$query->set( 'orderby', 'meta_value_num' );
-		}
-
 		$raw_folder = filter_input( INPUT_GET, 'mkmf_folder', FILTER_DEFAULT );
-		if ( ! is_string( $raw_folder ) ) {
-			return;
-		}
-		$folder = sanitize_text_field( wp_unslash( $raw_folder ) );
-		if ( '' === $folder || 'all' === $folder ) {
-			return;
-		}
+		$folder     = is_string( $raw_folder ) ? sanitize_text_field( wp_unslash( $raw_folder ) ) : '';
 
-		if ( '-1' !== $folder && FolderRepository::is_scoped_user() ) {
-			$folder_id = absint( $folder );
-			if ( $folder_id > 0 && ! FolderRepository::can_access_folder( $folder_id ) ) {
-				$query->set( 'post__in', array( 0 ) );
-				return;
+		if ( '' !== $folder && 'all' !== $folder ) {
+			if ( '-1' !== $folder && FolderRepository::is_scoped_user() ) {
+				$folder_id = absint( $folder );
+				if ( $folder_id > 0 && ! FolderRepository::can_access_folder( $folder_id ) ) {
+					$query->set( 'post__in', array( 0 ) );
+					return;
+				}
+			}
+
+			$raw_inc          = filter_input( INPUT_GET, 'mkmf_include_children', FILTER_DEFAULT );
+			$include_children = is_string( $raw_inc ) && self::parse_bool_flag( sanitize_text_field( wp_unslash( $raw_inc ) ) );
+
+			$args = self::apply_folder_tax_query( $query->query_vars, $folder, $include_children );
+			if ( ! empty( $args['post__in'] ) ) {
+				$query->set( 'post__in', $args['post__in'] );
 			}
 		}
 
-		$raw_inc          = filter_input( INPUT_GET, 'mkmf_include_children', FILTER_DEFAULT );
-		$include_children = is_string( $raw_inc ) && self::parse_bool_flag( sanitize_text_field( wp_unslash( $raw_inc ) ) );
-
-		$args = self::apply_folder_tax_query(
-			array( 'tax_query' => $query->get( 'tax_query' ) ),
-			$folder,
-			$include_children
-		);
-		if ( isset( $args['tax_query'] ) ) {
-			$query->set( 'tax_query', $args['tax_query'] );
+		if ( 'mkmf_filesize' === $query->get( 'orderby' ) ) {
+			$descending = 'DESC' === strtoupper( (string) $query->get( 'order' ) );
+			$sorted     = self::apply_php_sort( $query->query_vars, 'size', $descending );
+			foreach ( array( 'post__in', 'orderby', 'order' ) as $key ) {
+				if ( array_key_exists( $key, $sorted ) ) {
+					$query->set( $key, $sorted[ $key ] );
+				}
+			}
 		}
 	}
 

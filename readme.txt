@@ -14,8 +14,6 @@ Zero-custom-table WordPress media library folders with drag-and-drop, smart sort
 
 **Moksa Media Folders** is a fast, open-source WordPress media organizer built purely on native WordPress taxonomies and term metadata — zero custom database tables, zero telemetry, and **0 KB loaded on non-media admin pages**.
 
-繁體中文說明：Moksa Media Folders 是一款完全免費開源、零自訂資料表的 WordPress 媒體資料夾外掛，只在媒體庫與呼叫選圖彈窗（`wp.media`）的頁面載入資源，非媒體後台頁面 0 KB 負擔，並內建一鍵無損轉換、跨站不壞 JSON 匯出入與 ERP 自動化 REST API。
-
 = Key Features =
 
 * **Zero Custom Tables** — Powered by a native hierarchical taxonomy (`mkmf_folder`) and term meta (`_mkmf_order`, `_mkmf_color`), keeping backups and migrations clean.
@@ -23,13 +21,13 @@ Zero-custom-table WordPress media library folders with drag-and-drop, smart sort
 * **Works Everywhere `wp.media` Opens** — Full folder sidebar in Media Library Grid mode, List mode (`upload.php?mode=list` with folder column, dropdown filter, and bulk move actions), Block Editor (Gutenberg), Classic Editor, WooCommerce product galleries, and custom admin pages.
 * **Drag & Drop + Upload-to-Folder** — Drag single or multiple media items directly into folders, drag folders to nest or move to root, and automatically assign newly uploaded files to the currently active folder.
 * **Desktop-Grade Sidebar UX** — Right-click context menu, drag-to-resize sidebar width, one-click expand/collapse all, include-subfolders view toggle, startup/last-opened folder memory, color tags, inline rename, instant search, and ZIP download.
-* **Multi-Dimensional Smart Sorting** — Sort folders manually or A–Z / Z–A, and sort media by date, title, filename, or file size (largest/smallest) inside Grid mode, `wp.media` modals, and List mode.
+* **Multi-Dimensional Smart Sorting** — Sort folders manually or A–Z / Z–A, and sort media by date, title, filename, or file size (largest/smallest) inside Grid mode, `wp.media` modals, and List mode. Filename and file size sorting work for up to 5,000 files in the current view; with more, files are shown newest first.
 * **Attachment Details & User-Based Isolation** — Quick folder dropdown inside the Attachment Details panel and edit screen, plus optional User-Based Folder Isolation so non-admin authors only see and manage their own folders.
 * **ERP & Automation REST API (`moksa-folders/v1`)**:
   * `POST /ensure-path` — Idempotent `mkdir -p` folder creation from slash-delimited paths (e.g., `Products/2027-SS/SKU-1001`).
   * `POST /upload` — Direct multipart upload into a folder or path with automatic **SHA-1 deduplication** (`_mkmf_sha1`), reusing existing attachments instead of duplicating files.
   * `GET /folders/{id}/zip` — Download folder contents as a ZIP archive.
-* **One-Click Lossless Migration** — Idempotently imports folder trees and file assignments from FileBird (Free/Pro), Premio Folders / Folders Pro, HappyFiles, Real Media Library, Wicked Folders, and CatFolders without touching or deleting original data.
+* **One-Click Lossless Migration** — Idempotently imports folder trees and file assignments from FileBird (Free/Pro), Premio Folders / Folders Pro, HappyFiles, Real Media Library, Wicked Folders, and CatFolders. The other plugin's data is only read, never changed or deleted. FileBird, Real Media Library and CatFolders must be active during the import.
 * **Cross-Site Resilient JSON Export / Import** — Matches attachments across sites by relative `_wp_attached_file` path first, then SHA-1 digest, and finally attachment ID, so changing IDs during site migrations never break folder assignments.
 * **Dynamic Gutenberg Block (`moksa/folder-gallery`)** — Render a responsive 2–6 column CSS Grid gallery directly from any folder.
 
@@ -68,6 +66,16 @@ Never. Folders are virtual WordPress taxonomy terms. Deleting a folder only remo
 
 Yes. All migrations are idempotent and read-only on the source plugin's data. Running a migration again matches existing folders instead of creating duplicates, and never deletes source plugin tables or terms.
 
+= Which versions of the other folder plugins are supported? =
+
+FileBird, Real Media Library and CatFolders are read through their own PHP code, so they must be active while you import. The importer was tested with FileBird 6.6.0, Real Media Library (Lite) 4.23.16 and CatFolders 2.5.8. Other versions are still attempted and marked as not verified; if a version cannot be read, use the JSON export/import instead. When FileBird or CatFolders keeps separate folders per user, only the shared folders are imported.
+
+Premio Folders, HappyFiles and Wicked Folders store folders as WordPress taxonomies and can be imported even after they are deactivated.
+
+= Why does sorting by file name or size fall back to newest first? =
+
+File name and file size sorting is done after collecting the matching files, which is limited to 5,000 files per view to keep the media library fast. Open a folder, or narrow the view with search or type filters, to sort larger libraries by name or size.
+
 = Does this plugin phone home or collect telemetry? =
 
 No. Moksa Media Folders makes zero outbound HTTP requests and collects zero telemetry.
@@ -78,11 +86,14 @@ By default, uninstalling the plugin preserves your folder terms so you do not ac
 
 == Screenshots ==
 
-1. Media Library Grid view with collapsible folder tree, color tags, search, and item count badges.
-2. Folder tree automatically available inside `wp.media` modal dialogs across editors and custom admin screens.
-3. Media → Folder Tools screen with one-click lossless migration, cross-site JSON export/import, and ERP REST API reference.
+1. Media Library grid view with the folder tree: nested folders, color tags, folder search, and item counts.
+2. The same folder tree inside the media modal, opened here from an Image block, with a Folder dropdown in the attachment details.
+3. Media → Folder Tools: migration from other folder plugins, JSON export/import, and settings.
+4. List view with a Folder column and bulk "Move to" actions.
+5. Right-click a folder to add a subfolder, rename it, change its color tag, download it as a ZIP, or delete it.
+6. The Moksa Folder Gallery block shows the images of a chosen folder.
 
 == Changelog ==
 
 = 1.0.0 =
-* Initial release: native taxonomy folder engine, universal wp.media modal & list-mode UI, drag-and-drop, upload-to-folder, ERP REST API (ensure-path, SHA-1 deduplicated upload, ZIP download), lossless migration for 5 major folder plugins, cross-site JSON export/import, and dynamic `moksa/folder-gallery` Gutenberg block.
+* Initial release: native taxonomy folder engine, universal wp.media modal & list-mode UI, drag-and-drop, upload-to-folder, ERP REST API (ensure-path, SHA-1 deduplicated upload, ZIP download), lossless migration from six folder plugins, cross-site JSON export/import, and dynamic `moksa/folder-gallery` Gutenberg block.

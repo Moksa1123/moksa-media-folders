@@ -13,7 +13,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class Sha1Helper {
 
-	public const META_KEY = '_mkmf_sha1';
+	public const META_KEY           = '_mkmf_sha1';
+	public const TAXONOMY           = 'mkmf_sha1';
+	public const SCAN_IDS_TRANSIENT = 'mkmf_sha1_scan_ids';
+	public const SCAN_CURSOR_OPTION = 'mkmf_sha1_scan_cursor';
+	public const SCAN_BATCH         = 100;
 
 	/**
 	 * Verifies that a resolved file path resides inside the WordPress uploads base directory.
@@ -46,6 +50,7 @@ final class Sha1Helper {
 			return '';
 		}
 		update_post_meta( $attachment_id, self::META_KEY, $digest );
+		wp_set_object_terms( $attachment_id, array( $digest ), self::TAXONOMY, false );
 		return $digest;
 	}
 
@@ -72,20 +77,7 @@ final class Sha1Helper {
 			return 0;
 		}
 
-		$indexed = get_posts(
-			array(
-				'post_type'      => 'attachment',
-				'post_status'    => 'inherit',
-				'posts_per_page' => 10,
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-				'meta_key'       => self::META_KEY,
-				'meta_value'     => $sha1,
-			)
-		);
-
-		foreach ( $indexed as $candidate_id ) {
-			$candidate_id = (int) $candidate_id;
+		foreach ( self::find_indexed( $sha1 ) as $candidate_id ) {
 			if ( self::is_reusable_attachment( $candidate_id, $require_read_cap ) ) {
 				return $candidate_id;
 			}
@@ -95,42 +87,113 @@ final class Sha1Helper {
 			return 0;
 		}
 
-		$unindexed = get_posts(
-			array(
-				'post_type'      => 'attachment',
-				'post_status'    => 'inherit',
-				'posts_per_page' => 100,
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-				'meta_query'     => array(
-					array(
-						'key'     => self::META_KEY,
-						'compare' => 'NOT EXISTS',
-					),
-				),
-			)
-		);
-
-		foreach ( $unindexed as $attachment_id ) {
-			$attachment_id = (int) $attachment_id;
-			if ( ! self::is_reusable_attachment( $attachment_id, $require_read_cap ) ) {
-				continue;
-			}
+		foreach ( self::next_unindexed_batch() as $attachment_id ) {
 			$path = get_attached_file( $attachment_id );
-			if ( ! is_string( $path ) ) {
-				continue;
-			}
-			$size = filesize( $path );
+			$size = is_string( $path ) && '' !== $path && is_readable( $path ) ? filesize( $path ) : false;
 			if ( false === $size || (int) $size !== $file_size ) {
 				continue;
 			}
 			$computed = self::compute_and_store( $attachment_id );
-			if ( '' !== $computed && hash_equals( $sha1, $computed ) ) {
+			if ( '' !== $computed && hash_equals( $sha1, $computed ) && self::is_reusable_attachment( $attachment_id, $require_read_cap ) ) {
 				return $attachment_id;
 			}
 		}
 
 		return 0;
+	}
+
+	/**
+	 * Registers the private taxonomy that indexes attachments by SHA-1 (term slug = digest).
+	 */
+	public static function register(): void {
+		register_taxonomy(
+			self::TAXONOMY,
+			'attachment',
+			array(
+				'public'             => false,
+				'publicly_queryable' => false,
+				'show_ui'            => false,
+				'show_in_menu'       => false,
+				'show_in_nav_menus'  => false,
+				'show_in_rest'       => false,
+				'show_tagcloud'      => false,
+				'show_admin_column'  => false,
+				'query_var'          => false,
+				'rewrite'            => false,
+				'hierarchical'       => false,
+			)
+		);
+	}
+
+	/**
+	 * Returns attachment IDs indexed under a SHA-1 digest.
+	 *
+	 * @return int[]
+	 */
+	private static function find_indexed( string $sha1 ): array {
+		$term = get_term_by( 'slug', $sha1, self::TAXONOMY );
+		if ( ! ( $term instanceof \WP_Term ) ) {
+			return array();
+		}
+		$ids = get_objects_in_term( (int) $term->term_id, self::TAXONOMY );
+		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+	}
+
+	/**
+	 * Returns the next batch of attachments that have no SHA-1 index yet.
+	 *
+	 * All attachment IDs are read once per scan (IDs only, no meta conditions) and kept in a
+	 * short-lived transient; a cursor option remembers the last ID handed out. Both are
+	 * deleted when the scan reaches the end.
+	 *
+	 * @return int[]
+	 */
+	private static function next_unindexed_batch(): array {
+		$all = get_transient( self::SCAN_IDS_TRANSIENT );
+		if ( ! is_array( $all ) ) {
+			$all = array_map(
+				'intval',
+				get_posts(
+					array(
+						'post_type'              => 'attachment',
+						'post_status'            => 'inherit',
+						'posts_per_page'         => -1,
+						'fields'                 => 'ids',
+						'orderby'                => 'ID',
+						'order'                  => 'ASC',
+						'no_found_rows'          => true,
+						'update_post_term_cache' => false,
+						'update_post_meta_cache' => false,
+					)
+				)
+			);
+			set_transient( self::SCAN_IDS_TRANSIENT, $all, 10 * MINUTE_IN_SECONDS );
+		}
+
+		$cursor = (int) get_option( self::SCAN_CURSOR_OPTION, 0 );
+		$batch  = array();
+		$last   = $cursor;
+		foreach ( $all as $id ) {
+			if ( $id <= $cursor ) {
+				continue;
+			}
+			$last = $id;
+			if ( '' === (string) get_post_meta( $id, self::META_KEY, true ) ) {
+				$batch[] = $id;
+			}
+			if ( count( $batch ) >= self::SCAN_BATCH ) {
+				break;
+			}
+		}
+
+		if ( $last === $cursor || ( ! empty( $all ) && $last >= (int) end( $all ) ) ) {
+			delete_transient( self::SCAN_IDS_TRANSIENT );
+			delete_option( self::SCAN_CURSOR_OPTION );
+		} else {
+			update_option( self::SCAN_CURSOR_OPTION, $last, false );
+		}
+
+		return $batch;
 	}
 
 	/**

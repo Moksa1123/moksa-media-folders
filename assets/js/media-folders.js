@@ -522,7 +522,15 @@
 					}
 					sortSelect.appendChild( opt );
 				} );
+				const sortNote = document.createElement( 'p' );
+				sortNote.className = 'mkmf-sort-note';
+				sortNote.textContent = i18n.sortLimitNote || '';
+				const syncSortNote = () => {
+					sortNote.hidden = ! /^(filename|size)_/.test( sortSelect.value );
+				};
+				syncSortNote();
 				sortSelect.addEventListener( 'change', () => {
+					syncSortNote();
 					state.mediaSort = sortSelect.value;
 					if ( typeof this.onQueryChange === 'function' ) {
 						this.onQueryChange();
@@ -530,6 +538,7 @@
 				} );
 				this.sortSelect = sortSelect;
 				controlsBar.appendChild( sortSelect );
+				controlsBar.appendChild( sortNote );
 			}
 
 			const controlsRow = document.createElement( 'div' );

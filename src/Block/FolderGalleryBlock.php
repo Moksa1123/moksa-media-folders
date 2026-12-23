@@ -125,6 +125,15 @@ final class FolderGalleryBlock {
 			return '<div class="mkmf-gallery-empty">' . esc_html__( 'Please select a media folder.', 'moksa-media-folders' ) . '</div>';
 		}
 
+		$folder_ids = array( $folder_id );
+		if ( $include_children ) {
+			$children = get_term_children( $folder_id, MKMF_TAXONOMY );
+			if ( is_array( $children ) ) {
+				$folder_ids = array_merge( $folder_ids, array_map( 'intval', $children ) );
+			}
+		}
+		$attachment_ids = FolderRepository::get_attachment_ids_in_folders( $folder_ids );
+
 		$query = new \WP_Query(
 			array(
 				'post_type'      => 'attachment',
@@ -134,14 +143,7 @@ final class FolderGalleryBlock {
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 				'no_found_rows'  => true,
-				'tax_query'      => array(
-					array(
-						'taxonomy'         => MKMF_TAXONOMY,
-						'field'            => 'term_id',
-						'terms'            => array( $folder_id ),
-						'include_children' => $include_children,
-					),
-				),
+				'post__in'       => empty( $attachment_ids ) ? array( 0 ) : $attachment_ids,
 			)
 		);
 

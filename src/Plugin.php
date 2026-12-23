@@ -14,7 +14,6 @@ use MoksaMediaFolders\Admin\ToolsPage;
 use MoksaMediaFolders\Block\FolderGalleryBlock;
 use MoksaMediaFolders\Rest\FolderController;
 use MoksaMediaFolders\Rest\ToolsController;
-use MoksaMediaFolders\Support\BundledTranslations;
 use MoksaMediaFolders\Taxonomy\FolderTaxonomy;
 
 defined( 'ABSPATH' ) || exit;
@@ -38,7 +37,6 @@ final class Plugin {
 			return;
 		}
 
-		BundledTranslations::init();
 		FolderTaxonomy::init();
 		MediaAssets::init();
 		ToolsPage::init();
@@ -66,6 +64,10 @@ final class Plugin {
 
 	public static function render_requirements_notice(): void {
 		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'plugins' !== $screen->id ) {
 			return;
 		}
 		printf(

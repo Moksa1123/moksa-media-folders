@@ -76,13 +76,13 @@ final class FolderRepository {
 	 *
 	 * @return array{folders: array<int, array<string, mixed>>, flat: array<int, array<string, mixed>>, counts: array{all: int, uncategorized: int}}
 	 */
-	public static function get_tree( bool $bypass_cache = false ): array {
+	public static function get_tree( bool $skip_cache = false ): array {
 		$scoped    = self::is_scoped_user();
 		$uid       = $scoped ? get_current_user_id() : 0;
 		$ver       = (int) wp_cache_get( self::CACHE_VER_KEY, 'moksa_media_folders' );
 		$cache_key = self::CACHE_KEY . '_v' . $ver . '_u' . $uid;
 
-		if ( ! $bypass_cache ) {
+		if ( ! $skip_cache ) {
 			$cached = wp_cache_get( $cache_key, 'moksa_media_folders' );
 			if ( is_array( $cached ) ) {
 				return $cached;
@@ -184,15 +184,8 @@ final class FolderRepository {
 		$all_query = new \WP_Query( $base_args );
 		$all       = (int) $all_query->found_posts;
 
-		$uncat_args              = $base_args;
-		$uncat_args['tax_query'] = array(
-			array(
-				'taxonomy' => MKMF_TAXONOMY,
-				'operator' => 'NOT EXISTS',
-			),
-		);
-		$uncat_query             = new \WP_Query( $uncat_args );
-		$uncategorized           = (int) $uncat_query->found_posts;
+		$uncat_query   = new \WP_Query( self::restrict_query_to_folder( $base_args, -1 ) );
+		$uncategorized = (int) $uncat_query->found_posts;
 
 		return array(
 			'all'           => $all,
@@ -673,32 +666,99 @@ final class FolderRepository {
 	}
 
 	/**
-	 * Backfills missing filesize metadata for existing attachments in bounded batches.
+	 * Returns the indexed byte size of an attachment, indexing it first when missing.
 	 */
-	public static function backfill_missing_filesizes( int $limit = 100 ): int {
-		$ids = get_posts(
+	public static function get_attachment_filesize( int $attachment_id ): int {
+		$stored = get_post_meta( $attachment_id, self::META_FILESIZE, true );
+		if ( '' !== $stored && is_numeric( $stored ) ) {
+			return (int) $stored;
+		}
+		return self::ensure_attachment_filesize( $attachment_id );
+	}
+
+	/**
+	 * Returns attachment IDs assigned to any of the given folders.
+	 *
+	 * @param int[] $folder_ids Folder term IDs.
+	 * @return int[]
+	 */
+	public static function get_attachment_ids_in_folders( array $folder_ids ): array {
+		$folder_ids = array_values( array_filter( array_map( 'intval', $folder_ids ) ) );
+		if ( empty( $folder_ids ) ) {
+			return array();
+		}
+		$ids = get_objects_in_term( $folder_ids, MKMF_TAXONOMY );
+		if ( ! is_array( $ids ) ) {
+			return array();
+		}
+		return array_values( array_unique( array_map( 'intval', $ids ) ) );
+	}
+
+	/**
+	 * Returns IDs of every attachment that sits in at least one folder.
+	 *
+	 * @return int[]
+	 */
+	public static function get_all_foldered_attachment_ids(): array {
+		$folder_ids = get_terms(
 			array(
-				'post_type'              => 'attachment',
-				'post_status'            => array( 'inherit', 'private' ),
-				'posts_per_page'         => max( 1, min( 100, $limit ) ),
-				'fields'                 => 'ids',
-				'no_found_rows'          => true,
-				'update_post_term_cache' => false,
-				'meta_query'             => array(
-					array(
-						'key'     => self::META_FILESIZE,
-						'compare' => 'NOT EXISTS',
-					),
-				),
+				'taxonomy'   => MKMF_TAXONOMY,
+				'hide_empty' => false,
+				'fields'     => 'ids',
 			)
 		);
-
-		$count = 0;
-		foreach ( $ids as $att_id ) {
-			self::ensure_attachment_filesize( (int) $att_id );
-			++$count;
+		if ( ! is_array( $folder_ids ) ) {
+			return array();
 		}
-		return $count;
+		return self::get_attachment_ids_in_folders( $folder_ids );
+	}
+
+	/**
+	 * Limits WP_Query arguments to a folder, its accessible descendants, or the uncategorized set.
+	 *
+	 * Existing post__in restrictions are intersected, so an access restriction set earlier is kept.
+	 *
+	 * @param array<string, mixed> $args             Query arguments.
+	 * @param int                  $folder_id        Folder term ID, or -1 for uncategorized.
+	 * @param bool                 $include_children Whether to include accessible descendant folders.
+	 * @return array<string, mixed>
+	 */
+	public static function restrict_query_to_folder( array $args, int $folder_id, bool $include_children = false ): array {
+		if ( -1 === $folder_id ) {
+			$foldered = self::get_all_foldered_attachment_ids();
+			if ( empty( $foldered ) ) {
+				return $args;
+			}
+
+			// Collect the IDs matching the other conditions, then keep the ones in no folder.
+			$probe = $args;
+			unset( $probe['paged'], $probe['offset'], $probe['posts_per_archive_page'], $probe['orderby'], $probe['order'] );
+			$probe['post_type']              = 'attachment';
+			$probe['fields']                 = 'ids';
+			$probe['posts_per_page']         = -1;
+			$probe['no_found_rows']          = true;
+			$probe['update_post_term_cache'] = false;
+			$probe['update_post_meta_cache'] = false;
+			if ( empty( $probe['post_status'] ) ) {
+				$probe['post_status'] = array( 'inherit', 'private' );
+			}
+
+			$ids              = array_values( array_diff( array_map( 'intval', get_posts( $probe ) ), $foldered ) );
+			$args['post__in'] = empty( $ids ) ? array( 0 ) : $ids;
+			return $args;
+		}
+
+		if ( $folder_id <= 0 ) {
+			return $args;
+		}
+
+		$folders = $include_children ? self::get_accessible_folder_ids( $folder_id ) : array( $folder_id );
+		$ids     = self::get_attachment_ids_in_folders( $folders );
+		if ( isset( $args['post__in'] ) && is_array( $args['post__in'] ) && ! empty( $args['post__in'] ) ) {
+			$ids = array_values( array_intersect( $ids, array_map( 'intval', $args['post__in'] ) ) );
+		}
+		$args['post__in'] = empty( $ids ) ? array( 0 ) : $ids;
+		return $args;
 	}
 
 	/**
@@ -720,26 +780,31 @@ final class FolderRepository {
 			'order'          => 'DESC',
 		);
 
-		if ( $folder_id > 0 ) {
-			$args['tax_query'] = array(
-				array(
-					'taxonomy'         => MKMF_TAXONOMY,
-					'field'            => 'term_id',
-					'terms'            => array( $folder_id ),
-					'include_children' => $include_children,
-				),
-			);
-		} elseif ( -1 === $folder_id ) {
-			$args['tax_query'] = array(
-				array(
-					'taxonomy' => MKMF_TAXONOMY,
-					'operator' => 'NOT EXISTS',
-				),
-			);
-		}
-
-		$ids = get_posts( $args );
+		$ids = get_posts( self::restrict_query_to_folder( $args, $folder_id, $include_children ) );
 		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * Returns the folder and every descendant folder the current user may access.
+	 *
+	 * In user-based mode each descendant is checked on its own, so a folder owned by
+	 * another user is left out even when it sits below one of the current user's folders.
+	 *
+	 * @param int $folder_id Root folder term ID.
+	 * @return int[]
+	 */
+	public static function get_accessible_folder_ids( int $folder_id ): array {
+		$ids      = array( $folder_id );
+		$children = get_term_children( $folder_id, MKMF_TAXONOMY );
+		if ( is_array( $children ) ) {
+			foreach ( $children as $child_id ) {
+				$child_id = (int) $child_id;
+				if ( self::can_access_folder( $child_id ) ) {
+					$ids[] = $child_id;
+				}
+			}
+		}
+		return $ids;
 	}
 
 	/**

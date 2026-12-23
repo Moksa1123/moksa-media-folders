@@ -184,6 +184,13 @@
 	gap: 6px;
 }
 
+.mkmf-source-note {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #92400e;
+}
+
 /* JSON Porter */
 .mkmf-porter-actions {
 	display: flex;

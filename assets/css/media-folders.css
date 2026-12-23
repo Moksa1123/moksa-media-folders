@@ -700,6 +700,17 @@
 	gap: 6px;
 }
 
+.mkmf-sort-note {
+	margin: 0;
+	font-size: 11px;
+	line-height: 1.4;
+	color: #64748b;
+}
+
+.mkmf-sort-note[hidden] {
+	display: none;
+}
+
 .mkmf-controls-row {
 	display: flex;
 	align-items: center;

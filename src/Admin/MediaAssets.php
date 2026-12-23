@@ -130,6 +130,11 @@ final class MediaAssets {
 					'sortFilenameDesc'  => __( 'Filename: Z → A', 'moksa-media-folders' ),
 					'sortSizeDesc'      => __( 'Size: Largest', 'moksa-media-folders' ),
 					'sortSizeAsc'       => __( 'Size: Smallest', 'moksa-media-folders' ),
+					'sortLimitNote'     => sprintf(
+						/* translators: %s: maximum number of files that can be sorted by file name or size */
+						__( 'Sorting by file name or size works for up to %s files. When the current view has more, files are shown newest first instead.', 'moksa-media-folders' ),
+						number_format_i18n( \MoksaMediaFolders\Taxonomy\FolderTaxonomy::SORT_LIMIT )
+					),
 					/* translators: %d: number of selected media items */
 					'movingItems'       => __( 'Move %d item(s)', 'moksa-media-folders' ),
 					/* translators: 1: number of moved media items, 2: target folder name */

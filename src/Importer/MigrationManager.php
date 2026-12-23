@@ -2,8 +2,8 @@
 /**
  * Lossless, idempotent migration engine for third-party media folder plugins.
  *
- * Reads existing database tables or taxonomy terms directly without deleting source data
- * and without requiring the source plugin to remain active.
+ * Reads source folders only through each source plugin's own PHP API or WordPress core
+ * taxonomy functions. Source data is never written to or deleted.
  *
  * @package MoksaMediaFolders
  */
@@ -18,24 +18,39 @@ defined( 'ABSPATH' ) || exit;
 
 final class MigrationManager {
 
-	public const MAP_OPTION  = 'mkmf_migration_map';
-	public const CACHE_GROUP = 'moksa_media_folders_mig';
+	public const MAP_OPTION = 'mkmf_migration_map';
 
 	/**
-	 * Detects all supported third-party folder data present in the database.
+	 * Source plugin versions this importer has been tested against.
+	 */
+	public const TESTED_FILEBIRD   = '6.6.0';
+	public const TESTED_RML        = '4.23.16';
+	public const TESTED_CATFOLDERS = '2.5.8';
+
+	/**
+	 * Taxonomy-based sources: key => [ label, taxonomy, order term meta key ].
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const TAXONOMY_SOURCES = array(
+		'premio_folders' => array( 'Premio Folders / Folders Pro', 'media_folder', 'wcp_custom_order' ),
+		'happyfiles'     => array( 'HappyFiles', 'happyfiles_category', 'happyfiles_folder_position' ),
+		'wicked_folders' => array( 'Wicked Folders', 'wf_attachment_folders', 'wf_order' ),
+	);
+
+	/**
+	 * Lists every supported source with its availability and counts.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function detect_sources(): array {
-		$sources = array(
-			self::detect_filebird(),
-			self::detect_taxonomy_source( 'premio_folders', 'Premio Folders / Folders Pro', 'media_folder' ),
-			self::detect_taxonomy_source( 'happyfiles', 'HappyFiles', 'happyfiles_category' ),
-			self::detect_rml(),
-			self::detect_taxonomy_source( 'wicked_folders', 'Wicked Folders', 'wf_attachment_folders' ),
-			self::detect_catfolders(),
-		);
-
+		$sources = array( self::describe_api_source( 'filebird' ) );
+		foreach ( array( 'premio_folders', 'happyfiles' ) as $key ) {
+			$sources[] = self::describe_taxonomy_source( $key );
+		}
+		$sources[] = self::describe_api_source( 'real_media_library' );
+		$sources[] = self::describe_taxonomy_source( 'wicked_folders' );
+		$sources[] = self::describe_api_source( 'catfolders' );
 		return $sources;
 	}
 
@@ -45,447 +60,22 @@ final class MigrationManager {
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function migrate( string $source ) {
-		return match ( $source ) {
-			'filebird'           => self::migrate_filebird(),
-			'premio_folders'     => self::migrate_taxonomy_source( 'premio_folders', 'media_folder', 'wcp_custom_order' ),
-			'happyfiles'         => self::migrate_taxonomy_source( 'happyfiles', 'happyfiles_category', 'happyfiles_folder_position' ),
-			'real_media_library' => self::migrate_rml(),
-			'wicked_folders'     => self::migrate_taxonomy_source( 'wicked_folders', 'wf_attachment_folders', 'wf_order' ),
-			'catfolders'         => self::migrate_catfolders(),
-			default              => new \WP_Error(
+		if ( isset( self::TAXONOMY_SOURCES[ $source ] ) ) {
+			$read = self::read_taxonomy_source( $source );
+		} elseif ( in_array( $source, array( 'filebird', 'real_media_library', 'catfolders' ), true ) ) {
+			$read = self::read_api_source( $source );
+		} else {
+			return new \WP_Error(
 				'mkmf_unknown_source',
 				__( 'Unsupported migration source.', 'moksa-media-folders' ),
 				array( 'status' => 400 )
-			),
-		};
-	}
-
-	private static function table_exists( string $table_name ): bool {
-		$cache_key = 'tbl_' . md5( $table_name );
-		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
-		if ( '1' === $cached || '0' === $cached ) {
-			return '1' === $cached;
-		}
-		global $wpdb;
-		$found  = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) );
-		$exists = ( $found === $table_name );
-		wp_cache_set( $cache_key, $exists ? '1' : '0', self::CACHE_GROUP, 30 );
-		return $exists;
-	}
-
-	/**
-	 * Detects FileBird tables (`fbv` & `fbv_attachment_folder`).
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function detect_filebird(): array {
-		global $wpdb;
-		$table_folders = $wpdb->prefix . 'fbv';
-		$table_rel     = $wpdb->prefix . 'fbv_attachment_folder';
-
-		if ( ! self::table_exists( $table_folders ) ) {
-			return array(
-				'key'         => 'filebird',
-				'label'       => 'FileBird (Free / Pro)',
-				'detected'    => false,
-				'folders'     => 0,
-				'assignments' => 0,
 			);
 		}
 
-		$folder_count = wp_cache_get( 'cnt_fb_folders', self::CACHE_GROUP );
-		if ( false === $folder_count ) {
-			$folder_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE type = 0', $table_folders ) );
-			wp_cache_set( 'cnt_fb_folders', $folder_count, self::CACHE_GROUP, 30 );
+		if ( is_wp_error( $read ) ) {
+			return $read;
 		}
-
-		$rel_count = 0;
-		if ( self::table_exists( $table_rel ) ) {
-			$rel_count = wp_cache_get( 'cnt_fb_rel', self::CACHE_GROUP );
-			if ( false === $rel_count ) {
-				$rel_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_rel ) );
-				wp_cache_set( 'cnt_fb_rel', $rel_count, self::CACHE_GROUP, 30 );
-			}
-		}
-
-		return array(
-			'key'         => 'filebird',
-			'label'       => 'FileBird (Free / Pro)',
-			'detected'    => (int) $folder_count > 0,
-			'folders'     => (int) $folder_count,
-			'assignments' => (int) $rel_count,
-		);
-	}
-
-	/**
-	 * Detects Real Media Library tables.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function detect_rml(): array {
-		global $wpdb;
-		$table_folders = $wpdb->prefix . 'realmedialibrary';
-		$table_rel     = $wpdb->prefix . 'realmedialibrary_posts';
-
-		if ( ! self::table_exists( $table_folders ) ) {
-			return array(
-				'key'         => 'real_media_library',
-				'label'       => 'Real Media Library',
-				'detected'    => false,
-				'folders'     => 0,
-				'assignments' => 0,
-			);
-		}
-
-		$folder_count = wp_cache_get( 'cnt_rml_folders', self::CACHE_GROUP );
-		if ( false === $folder_count ) {
-			$folder_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_folders ) );
-			wp_cache_set( 'cnt_rml_folders', $folder_count, self::CACHE_GROUP, 30 );
-		}
-
-		$rel_count = 0;
-		if ( self::table_exists( $table_rel ) ) {
-			$rel_count = wp_cache_get( 'cnt_rml_rel', self::CACHE_GROUP );
-			if ( false === $rel_count ) {
-				$rel_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_rel ) );
-				wp_cache_set( 'cnt_rml_rel', $rel_count, self::CACHE_GROUP, 30 );
-			}
-		}
-
-		return array(
-			'key'         => 'real_media_library',
-			'label'       => 'Real Media Library',
-			'detected'    => (int) $folder_count > 0,
-			'folders'     => (int) $folder_count,
-			'assignments' => (int) $rel_count,
-		);
-	}
-
-	/**
-	 * Detects CatFolders tables (`catfolders` & `catfolders_posts`).
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function detect_catfolders(): array {
-		global $wpdb;
-		$table_folders = $wpdb->prefix . 'catfolders';
-		$table_rel     = $wpdb->prefix . 'catfolders_posts';
-
-		if ( ! self::table_exists( $table_folders ) ) {
-			return array(
-				'key'         => 'catfolders',
-				'label'       => 'CatFolders',
-				'detected'    => false,
-				'folders'     => 0,
-				'assignments' => 0,
-			);
-		}
-
-		$folder_count = wp_cache_get( 'cnt_catf_folders', self::CACHE_GROUP );
-		if ( false === $folder_count ) {
-			$folder_count = (int) $wpdb->get_var(
-				$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE type = %s', $table_folders, 'attachment' )
-			);
-			wp_cache_set( 'cnt_catf_folders', $folder_count, self::CACHE_GROUP, 30 );
-		}
-
-		$rel_count = 0;
-		if ( self::table_exists( $table_rel ) ) {
-			$rel_count = wp_cache_get( 'cnt_catf_rel', self::CACHE_GROUP );
-			if ( false === $rel_count ) {
-				$rel_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_rel ) );
-				wp_cache_set( 'cnt_catf_rel', $rel_count, self::CACHE_GROUP, 30 );
-			}
-		}
-
-		return array(
-			'key'         => 'catfolders',
-			'label'       => 'CatFolders',
-			'detected'    => (int) $folder_count > 0,
-			'folders'     => (int) $folder_count,
-			'assignments' => (int) $rel_count,
-		);
-	}
-
-	/**
-	 * Detects taxonomy-based media folder plugins directly from core taxonomy tables.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function detect_taxonomy_source( string $key, string $label, string $taxonomy ): array {
-		global $wpdb;
-
-		$cnt_key      = 'cnt_tax_' . md5( $taxonomy );
-		$folder_count = wp_cache_get( $cnt_key, self::CACHE_GROUP );
-		if ( false === $folder_count ) {
-			$folder_count = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s",
-					$taxonomy
-				)
-			);
-			wp_cache_set( $cnt_key, $folder_count, self::CACHE_GROUP, 30 );
-		}
-
-		$rel_count = 0;
-		if ( (int) $folder_count > 0 ) {
-			$rel_key   = 'cnt_tax_rel_' . md5( $taxonomy );
-			$rel_count = wp_cache_get( $rel_key, self::CACHE_GROUP );
-			if ( false === $rel_count ) {
-				$rel_count = (int) $wpdb->get_var(
-					$wpdb->prepare(
-						"SELECT COUNT(tr.object_id)
-						FROM {$wpdb->term_relationships} tr
-						INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
-						WHERE tt.taxonomy = %s",
-						$taxonomy
-					)
-				);
-				wp_cache_set( $rel_key, $rel_count, self::CACHE_GROUP, 30 );
-			}
-		}
-
-		return array(
-			'key'         => $key,
-			'label'       => $label,
-			'detected'    => (int) $folder_count > 0,
-			'folders'     => (int) $folder_count,
-			'assignments' => (int) $rel_count,
-		);
-	}
-
-	/**
-	 * Migrates FileBird folders and attachment relationships.
-	 *
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	private static function migrate_filebird() {
-		global $wpdb;
-		$table_folders = $wpdb->prefix . 'fbv';
-		$table_rel     = $wpdb->prefix . 'fbv_attachment_folder';
-
-		if ( ! self::table_exists( $table_folders ) ) {
-			return new \WP_Error(
-				'mkmf_source_missing',
-				__( 'FileBird tables were not found in this database.', 'moksa-media-folders' ),
-				array( 'status' => 404 )
-			);
-		}
-
-		$rows = wp_cache_get( 'mig_fb_rows', self::CACHE_GROUP );
-		if ( ! is_array( $rows ) ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					'SELECT id, name, parent, ord FROM %i WHERE type = 0 ORDER BY parent ASC, ord ASC, id ASC',
-					$table_folders
-				),
-				ARRAY_A
-			);
-			wp_cache_set( 'mig_fb_rows', is_array( $rows ) ? $rows : array(), self::CACHE_GROUP, 15 );
-		}
-
-		$nodes = array();
-		if ( is_array( $rows ) ) {
-			foreach ( $rows as $row ) {
-				$nodes[] = array(
-					'source_id' => (int) $row['id'],
-					'name'      => (string) $row['name'],
-					'parent'    => (int) $row['parent'],
-					'order'     => (int) $row['ord'],
-				);
-			}
-		}
-
-		$rel_rows = array();
-		if ( self::table_exists( $table_rel ) ) {
-			$raw_rel = wp_cache_get( 'mig_fb_rel', self::CACHE_GROUP );
-			if ( ! is_array( $raw_rel ) ) {
-				$raw_rel = $wpdb->get_results(
-					$wpdb->prepare(
-						'SELECT folder_id, attachment_id FROM %i',
-						$table_rel
-					),
-					ARRAY_A
-				);
-				wp_cache_set( 'mig_fb_rel', is_array( $raw_rel ) ? $raw_rel : array(), self::CACHE_GROUP, 15 );
-			}
-			if ( is_array( $raw_rel ) ) {
-				foreach ( $raw_rel as $rel ) {
-					$rel_rows[] = array(
-						'source_folder_id' => (int) $rel['folder_id'],
-						'attachment_id'    => (int) $rel['attachment_id'],
-					);
-				}
-			}
-		}
-
-		return self::import_nodes_and_relations( 'filebird', $nodes, $rel_rows );
-	}
-
-	/**
-	 * Migrates Real Media Library folders and relationships.
-	 *
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	private static function migrate_rml() {
-		global $wpdb;
-		$table_folders = $wpdb->prefix . 'realmedialibrary';
-		$table_rel     = $wpdb->prefix . 'realmedialibrary_posts';
-
-		if ( ! self::table_exists( $table_folders ) ) {
-			return new \WP_Error(
-				'mkmf_source_missing',
-				__( 'Real Media Library tables were not found in this database.', 'moksa-media-folders' ),
-				array( 'status' => 404 )
-			);
-		}
-
-		$rows = wp_cache_get( 'mig_rml_rows', self::CACHE_GROUP );
-		if ( ! is_array( $rows ) ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					'SELECT id, name, parent, ord FROM %i ORDER BY parent ASC, ord ASC, id ASC',
-					$table_folders
-				),
-				ARRAY_A
-			);
-			wp_cache_set( 'mig_rml_rows', is_array( $rows ) ? $rows : array(), self::CACHE_GROUP, 15 );
-		}
-
-		$nodes = array();
-		if ( is_array( $rows ) ) {
-			foreach ( $rows as $row ) {
-				$parent  = (int) $row['parent'];
-				$nodes[] = array(
-					'source_id' => (int) $row['id'],
-					'name'      => (string) $row['name'],
-					'parent'    => $parent > 0 ? $parent : 0,
-					'order'     => (int) $row['ord'],
-				);
-			}
-		}
-
-		$rel_rows = array();
-		if ( self::table_exists( $table_rel ) ) {
-			$raw_rel = wp_cache_get( 'mig_rml_rel', self::CACHE_GROUP );
-			if ( ! is_array( $raw_rel ) ) {
-				$raw_rel = $wpdb->get_results(
-					$wpdb->prepare(
-						'SELECT fid, attachment FROM %i',
-						$table_rel
-					),
-					ARRAY_A
-				);
-				wp_cache_set( 'mig_rml_rel', is_array( $raw_rel ) ? $raw_rel : array(), self::CACHE_GROUP, 15 );
-			}
-			if ( is_array( $raw_rel ) ) {
-				foreach ( $raw_rel as $rel ) {
-					$rel_rows[] = array(
-						'source_folder_id' => (int) $rel['fid'],
-						'attachment_id'    => (int) $rel['attachment'],
-					);
-				}
-			}
-		}
-
-		return self::import_nodes_and_relations( 'real_media_library', $nodes, $rel_rows );
-	}
-
-	/**
-	 * Migrates CatFolders folders and attachment relationships.
-	 *
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	private static function migrate_catfolders() {
-		global $wpdb;
-		$table_folders = $wpdb->prefix . 'catfolders';
-		$table_rel     = $wpdb->prefix . 'catfolders_posts';
-
-		if ( ! self::table_exists( $table_folders ) ) {
-			return new \WP_Error(
-				'mkmf_source_missing',
-				__( 'CatFolders tables were not found in this database.', 'moksa-media-folders' ),
-				array( 'status' => 404 )
-			);
-		}
-
-		$rows = wp_cache_get( 'mig_catf_rows', self::CACHE_GROUP );
-		if ( ! is_array( $rows ) ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					'SELECT id, title, parent, ord FROM %i WHERE type = %s ORDER BY parent ASC, ord ASC, id ASC',
-					$table_folders,
-					'attachment'
-				),
-				ARRAY_A
-			);
-			wp_cache_set( 'mig_catf_rows', is_array( $rows ) ? $rows : array(), self::CACHE_GROUP, 15 );
-		}
-
-		$nodes = array();
-		if ( is_array( $rows ) ) {
-			foreach ( $rows as $row ) {
-				$nodes[] = array(
-					'source_id' => (int) $row['id'],
-					'name'      => (string) $row['title'],
-					'parent'    => (int) $row['parent'],
-					'order'     => (int) $row['ord'],
-				);
-			}
-		}
-
-		$rel_rows = array();
-		if ( self::table_exists( $table_rel ) ) {
-			$raw_rel = wp_cache_get( 'mig_catf_rel', self::CACHE_GROUP );
-			if ( ! is_array( $raw_rel ) ) {
-				$raw_rel = $wpdb->get_results(
-					$wpdb->prepare(
-						'SELECT folder_id, post_id FROM %i',
-						$table_rel
-					),
-					ARRAY_A
-				);
-				wp_cache_set( 'mig_catf_rel', is_array( $raw_rel ) ? $raw_rel : array(), self::CACHE_GROUP, 15 );
-			}
-			if ( is_array( $raw_rel ) ) {
-				foreach ( $raw_rel as $rel ) {
-					$rel_rows[] = array(
-						'source_folder_id' => (int) $rel['folder_id'],
-						'attachment_id'    => (int) $rel['post_id'],
-					);
-				}
-			}
-		}
-
-		return self::import_nodes_and_relations( 'catfolders', $nodes, $rel_rows );
-	}
-
-	/**
-	 * Migrates any taxonomy-based media folder plugin (Premio Folders, HappyFiles, Wicked Folders).
-	 *
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	private static function migrate_taxonomy_source( string $source_key, string $taxonomy, string $order_meta_key ) {
-		global $wpdb;
-
-		$rows_key = 'mig_tax_rows_' . md5( $taxonomy );
-		$rows     = wp_cache_get( $rows_key, self::CACHE_GROUP );
-		if ( ! is_array( $rows ) ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT t.term_id, t.name, tt.parent, tt.term_taxonomy_id
-					FROM {$wpdb->terms} t
-					INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
-					WHERE tt.taxonomy = %s
-					ORDER BY tt.parent ASC, t.term_id ASC",
-					$taxonomy
-				),
-				ARRAY_A
-			);
-			wp_cache_set( $rows_key, is_array( $rows ) ? $rows : array(), self::CACHE_GROUP, 15 );
-		}
-
-		if ( empty( $rows ) ) {
+		if ( empty( $read['nodes'] ) ) {
 			return new \WP_Error(
 				'mkmf_source_missing',
 				__( 'No folders were found for the selected plugin.', 'moksa-media-folders' ),
@@ -493,74 +83,397 @@ final class MigrationManager {
 			);
 		}
 
-		$orders = array();
-		if ( '' !== $order_meta_key ) {
-			$meta_key  = 'mig_tax_meta_' . md5( $taxonomy . ':' . $order_meta_key );
-			$meta_rows = wp_cache_get( $meta_key, self::CACHE_GROUP );
-			if ( ! is_array( $meta_rows ) ) {
-				$meta_rows = $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT tm.term_id, tm.meta_value
-						FROM {$wpdb->termmeta} tm
-						INNER JOIN {$wpdb->term_taxonomy} tt ON tm.term_id = tt.term_id
-						WHERE tt.taxonomy = %s AND tm.meta_key = %s",
-						$taxonomy,
-						$order_meta_key
-					),
-					ARRAY_A
+		return self::import_nodes_and_relations( $source, $read['nodes'], $read['relations'] );
+	}
+
+	/**
+	 * Describes a source plugin that keeps folders in its own storage.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function describe_api_source( string $key ): array {
+		$meta = self::api_source_meta( $key );
+		$info = array(
+			'key'               => $key,
+			'label'             => $meta['label'],
+			'detected'          => false,
+			'available'         => false,
+			'folders'           => 0,
+			'assignments'       => 0,
+			'tested_version'    => $meta['tested'],
+			'installed_version' => $meta['installed'],
+			'verified'          => '' !== $meta['installed'] && $meta['installed'] === $meta['tested'],
+			'message'           => '',
+		);
+
+		if ( ! $meta['active'] ) {
+			$info['message'] = sprintf(
+				/* translators: %s: name of the other media folder plugin */
+				__( 'Activate %s first, then come back to import its folders.', 'moksa-media-folders' ),
+				$meta['label']
+			);
+			return $info;
+		}
+
+		$read = self::read_api_source( $key );
+		if ( is_wp_error( $read ) ) {
+			$info['message'] = $read->get_error_message();
+			return $info;
+		}
+
+		$info['available']   = true;
+		$info['detected']    = ! empty( $read['nodes'] );
+		$info['folders']     = count( $read['nodes'] );
+		$info['assignments'] = count( $read['relations'] );
+		if ( ! $info['verified'] ) {
+			$info['message'] = sprintf(
+				/* translators: 1: installed version, 2: tested version */
+				__( 'Installed version %1$s has not been verified (tested with %2$s). The import will still be attempted.', 'moksa-media-folders' ),
+				$meta['installed'],
+				$meta['tested']
+			);
+		}
+		return $info;
+	}
+
+	/**
+	 * Static facts about an API-based source plugin.
+	 *
+	 * @return array{label: string, tested: string, installed: string, active: bool}
+	 */
+	private static function api_source_meta( string $key ): array {
+		switch ( $key ) {
+			case 'filebird':
+				return array(
+					'label'     => 'FileBird (Free / Pro)',
+					'tested'    => self::TESTED_FILEBIRD,
+					'installed' => defined( 'NJFB_VERSION' ) ? (string) constant( 'NJFB_VERSION' ) : '',
+					'active'    => class_exists( '\FileBird\Model\Folder' ),
 				);
-				wp_cache_set( $meta_key, is_array( $meta_rows ) ? $meta_rows : array(), self::CACHE_GROUP, 15 );
-			}
-			if ( is_array( $meta_rows ) ) {
-				foreach ( $meta_rows as $mr ) {
-					$orders[ (int) $mr['term_id'] ] = (int) $mr['meta_value'];
-				}
-			}
+			case 'real_media_library':
+				return array(
+					'label'     => 'Real Media Library',
+					'tested'    => self::TESTED_RML,
+					'installed' => defined( 'RML_VERSION' ) ? (string) constant( 'RML_VERSION' ) : '',
+					'active'    => function_exists( 'wp_rml_objects' ),
+				);
+			default:
+				return array(
+					'label'     => 'CatFolders',
+					'tested'    => self::TESTED_CATFOLDERS,
+					'installed' => defined( 'CATF_VERSION' ) ? (string) constant( 'CATF_VERSION' ) : '',
+					'active'    => class_exists( '\CatFolders\Models\FolderModel' ),
+				);
 		}
+	}
 
-		$tt_to_term = array();
-		$nodes      = array();
-		foreach ( $rows as $row ) {
-			$term_id                                      = (int) $row['term_id'];
-			$tt_to_term[ (int) $row['term_taxonomy_id'] ] = $term_id;
-			$nodes[]                                      = array(
-				'source_id' => $term_id,
-				'name'      => (string) $row['name'],
-				'parent'    => (int) $row['parent'],
-				'order'     => $orders[ $term_id ] ?? 0,
-			);
-		}
-
-		$rel_key   = 'mig_tax_rel_' . md5( $taxonomy );
-		$rel_query = wp_cache_get( $rel_key, self::CACHE_GROUP );
-		if ( ! is_array( $rel_query ) ) {
-			$rel_query = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT tr.object_id, tr.term_taxonomy_id
-					FROM {$wpdb->term_relationships} tr
-					INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
-					WHERE tt.taxonomy = %s",
-					$taxonomy
+	/**
+	 * Reads folders and attachment relations through the source plugin's own API.
+	 *
+	 * @return array{nodes: array<int, array<string, mixed>>, relations: array<int, array<string, int>>}|\WP_Error
+	 */
+	private static function read_api_source( string $key ) {
+		$meta = self::api_source_meta( $key );
+		if ( ! $meta['active'] ) {
+			return new \WP_Error(
+				'mkmf_source_inactive',
+				sprintf(
+					/* translators: %s: name of the other media folder plugin */
+					__( 'Activate %s first, then come back to import its folders.', 'moksa-media-folders' ),
+					$meta['label']
 				),
-				ARRAY_A
+				array( 'status' => 409 )
 			);
-			wp_cache_set( $rel_key, is_array( $rel_query ) ? $rel_query : array(), self::CACHE_GROUP, 15 );
 		}
 
-		$rel_rows = array();
-		if ( is_array( $rel_query ) ) {
-			foreach ( $rel_query as $rel ) {
-				$tt_id = (int) $rel['term_taxonomy_id'];
-				if ( isset( $tt_to_term[ $tt_id ] ) ) {
-					$rel_rows[] = array(
-						'source_folder_id' => $tt_to_term[ $tt_id ],
-						'attachment_id'    => (int) $rel['object_id'],
-					);
+		try {
+			switch ( $key ) {
+				case 'filebird':
+					$result = self::read_filebird();
+					break;
+				case 'real_media_library':
+					$result = self::read_rml();
+					break;
+				default:
+					$result = self::read_catfolders();
+					break;
+			}
+		} catch ( \Throwable $e ) {
+			$result = null;
+		}
+
+		if ( ! is_array( $result ) ) {
+			return new \WP_Error(
+				'mkmf_source_unsupported',
+				sprintf(
+					/* translators: %s: name of the other media folder plugin */
+					__( 'The installed version of %s could not be read. Please use the JSON import instead.', 'moksa-media-folders' ),
+					$meta['label']
+				),
+				array( 'status' => 422 )
+			);
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Reads FileBird media folders.
+	 *
+	 * @return array{nodes: array<int, array<string, mixed>>, relations: array<int, array<string, int>>}|null
+	 */
+	private static function read_filebird(): ?array {
+		$folder_class  = '\FileBird\Model\Folder';
+		$helpers_class = '\FileBird\Classes\Helpers';
+		if ( ! method_exists( $folder_class, 'allFolders' ) || ! method_exists( $helpers_class, 'getAttachmentIdsByFolderId' ) ) {
+			return null;
+		}
+
+		$rows = call_user_func( array( $folder_class, 'allFolders' ), 'id,name,parent,type,ord' );
+		if ( ! is_array( $rows ) ) {
+			return null;
+		}
+
+		$nodes     = array();
+		$relations = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_object( $row ) || ! isset( $row->id, $row->name ) ) {
+				continue;
+			}
+			if ( isset( $row->type ) && 0 !== (int) $row->type ) {
+				continue;
+			}
+			$id        = (int) $row->id;
+			$nodes[]   = array(
+				'source_id' => $id,
+				'name'      => (string) $row->name,
+				'parent'    => isset( $row->parent ) ? max( 0, (int) $row->parent ) : 0,
+				'order'     => isset( $row->ord ) ? (int) $row->ord : 0,
+			);
+			$ids       = call_user_func( array( $helpers_class, 'getAttachmentIdsByFolderId' ), $id );
+			$relations = array_merge( $relations, self::pair_relations( $id, $ids ) );
+		}
+
+		return array(
+			'nodes'     => $nodes,
+			'relations' => $relations,
+		);
+	}
+
+	/**
+	 * Reads Real Media Library folders through its public API.
+	 *
+	 * @return array{nodes: array<int, array<string, mixed>>, relations: array<int, array<string, int>>}|null
+	 */
+	private static function read_rml(): ?array {
+		if ( ! function_exists( 'wp_rml_objects' ) || ! function_exists( 'wp_rml_get_attachments' ) ) {
+			return null;
+		}
+
+		$objects = call_user_func( 'wp_rml_objects' );
+		if ( ! is_array( $objects ) ) {
+			return null;
+		}
+
+		$folder_type = defined( 'RML_TYPE_FOLDER' ) ? (int) constant( 'RML_TYPE_FOLDER' ) : 0;
+		$nodes       = array();
+		$relations   = array();
+		foreach ( $objects as $folder ) {
+			if ( ! is_object( $folder ) || ! method_exists( $folder, 'getId' ) || ! method_exists( $folder, 'getName' ) ) {
+				continue;
+			}
+			if ( method_exists( $folder, 'getType' ) && $folder_type !== (int) $folder->getType() ) {
+				continue;
+			}
+			$id = (int) $folder->getId();
+			if ( $id <= 0 ) {
+				continue;
+			}
+			$parent    = method_exists( $folder, 'getParent' ) ? (int) $folder->getParent() : 0;
+			$nodes[]   = array(
+				'source_id' => $id,
+				'name'      => (string) $folder->getName(),
+				'parent'    => max( 0, $parent ),
+				'order'     => method_exists( $folder, 'getOrder' ) ? (int) $folder->getOrder() : 0,
+			);
+			$ids       = call_user_func( 'wp_rml_get_attachments', $id );
+			$relations = array_merge( $relations, self::pair_relations( $id, $ids ) );
+		}
+
+		return array(
+			'nodes'     => $nodes,
+			'relations' => $relations,
+		);
+	}
+
+	/**
+	 * Reads CatFolders media folders.
+	 *
+	 * @return array{nodes: array<int, array<string, mixed>>, relations: array<int, array<string, int>>}|null
+	 */
+	private static function read_catfolders(): ?array {
+		$model = '\CatFolders\Models\FolderModel';
+		if ( ! method_exists( $model, 'get_all' ) || ! method_exists( $model, 'getPostIdsFromFolder' ) ) {
+			return null;
+		}
+
+		$all = call_user_func( array( $model, 'get_all' ), null, true );
+		if ( ! is_array( $all ) || ! isset( $all['tree'] ) || ! is_array( $all['tree'] ) ) {
+			return null;
+		}
+
+		$nodes     = array();
+		$relations = array();
+		foreach ( $all['tree'] as $row ) {
+			if ( ! is_object( $row ) || ! isset( $row->id, $row->title ) ) {
+				continue;
+			}
+			if ( isset( $row->type ) && 'attachment' !== (string) $row->type ) {
+				continue;
+			}
+			$id      = (int) $row->id;
+			$nodes[] = array(
+				'source_id' => $id,
+				'name'      => (string) $row->title,
+				'parent'    => isset( $row->parent ) ? max( 0, (int) $row->parent ) : 0,
+				'order'     => isset( $row->ord ) ? (int) $row->ord : 0,
+			);
+
+			$rows = call_user_func( array( $model, 'getPostIdsFromFolder' ), array( $id ) );
+			$ids  = array();
+			if ( is_array( $rows ) ) {
+				foreach ( $rows as $rel ) {
+					if ( is_array( $rel ) && isset( $rel['post_id'] ) ) {
+						$ids[] = $rel['post_id'];
+					} elseif ( is_object( $rel ) && isset( $rel->post_id ) ) {
+						$ids[] = $rel->post_id;
+					}
 				}
+			}
+			$relations = array_merge( $relations, self::pair_relations( $id, $ids ) );
+		}
+
+		return array(
+			'nodes'     => $nodes,
+			'relations' => $relations,
+		);
+	}
+
+	/**
+	 * Turns a list of attachment IDs into relation pairs for one source folder.
+	 *
+	 * @param int   $source_folder_id Source folder ID.
+	 * @param mixed $ids              Attachment IDs returned by the source plugin.
+	 * @return array<int, array<string, int>>
+	 */
+	private static function pair_relations( int $source_folder_id, $ids ): array {
+		if ( ! is_array( $ids ) ) {
+			return array();
+		}
+		$pairs = array();
+		foreach ( $ids as $att_id ) {
+			if ( ! is_numeric( $att_id ) || (int) $att_id <= 0 ) {
+				continue;
+			}
+			$pairs[] = array(
+				'source_folder_id' => $source_folder_id,
+				'attachment_id'    => (int) $att_id,
+			);
+		}
+		return $pairs;
+	}
+
+	/**
+	 * Describes a taxonomy-based source plugin.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function describe_taxonomy_source( string $key ): array {
+		$read = self::read_taxonomy_source( $key );
+		$ok   = ! is_wp_error( $read );
+		return array(
+			'key'               => $key,
+			'label'             => self::TAXONOMY_SOURCES[ $key ][0],
+			'detected'          => $ok && ! empty( $read['nodes'] ),
+			'available'         => $ok,
+			'folders'           => $ok ? count( $read['nodes'] ) : 0,
+			'assignments'       => $ok ? count( $read['relations'] ) : 0,
+			'tested_version'    => '',
+			'installed_version' => '',
+			'verified'          => true,
+			'message'           => '',
+		);
+	}
+
+	/**
+	 * Reads a taxonomy-based source through core term functions.
+	 *
+	 * The source taxonomy stays in the database after its plugin is deactivated; when it is
+	 * not registered it is registered privately for the duration of the read.
+	 *
+	 * @return array{nodes: array<int, array<string, mixed>>, relations: array<int, array<string, int>>}|\WP_Error
+	 */
+	private static function read_taxonomy_source( string $key ) {
+		list( , $taxonomy, $order_meta_key ) = self::TAXONOMY_SOURCES[ $key ];
+
+		$registered_here = false;
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			register_taxonomy(
+				$taxonomy,
+				'attachment',
+				array(
+					'public'            => false,
+					'show_ui'           => false,
+					'show_in_rest'      => false,
+					'show_in_nav_menus' => false,
+					'show_tagcloud'     => false,
+					'show_admin_column' => false,
+					'query_var'         => false,
+					'rewrite'           => false,
+					'hierarchical'      => true,
+				)
+			);
+			$registered_here = true;
+		}
+
+		$terms = get_terms(
+			array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+			)
+		);
+
+		$nodes     = array();
+		$relations = array();
+		if ( is_array( $terms ) ) {
+			foreach ( $terms as $term ) {
+				if ( ! ( $term instanceof \WP_Term ) ) {
+					continue;
+				}
+				$term_id   = (int) $term->term_id;
+				$nodes[]   = array(
+					'source_id' => $term_id,
+					'name'      => (string) $term->name,
+					'parent'    => (int) $term->parent,
+					'order'     => (int) get_term_meta( $term_id, $order_meta_key, true ),
+				);
+				$ids       = get_objects_in_term( $term_id, $taxonomy );
+				$relations = array_merge( $relations, self::pair_relations( $term_id, is_array( $ids ) ? $ids : array() ) );
 			}
 		}
 
-		return self::import_nodes_and_relations( $source_key, $nodes, $rel_rows );
+		if ( $registered_here ) {
+			unregister_taxonomy( $taxonomy );
+		}
+
+		if ( is_wp_error( $terms ) ) {
+			return $terms;
+		}
+
+		return array(
+			'nodes'     => $nodes,
+			'relations' => $relations,
+		);
 	}
 
 	/**
@@ -640,7 +553,7 @@ final class MigrationManager {
 			}
 
 			if ( ! $progressed ) {
-				// Break orphan cycles by attaching remaining nodes at root.
+				// Nodes whose parent never resolves (cycles or missing parents) are placed at the root.
 				foreach ( $remaining as $src_id => $node ) {
 					$remaining[ $src_id ]['parent'] = 0;
 				}
@@ -650,7 +563,6 @@ final class MigrationManager {
 		$all_maps[ $source_key ] = $source_map;
 		update_option( self::MAP_OPTION, $all_maps, false );
 
-		// Group attachments by target folder ID.
 		$by_folder = array();
 		foreach ( $relations as $rel ) {
 			$src_folder_id = (int) $rel['source_folder_id'];
@@ -658,13 +570,14 @@ final class MigrationManager {
 			if ( ! isset( $id_map[ $src_folder_id ] ) || $att_id <= 0 ) {
 				continue;
 			}
-			$target_folder_id                 = $id_map[ $src_folder_id ];
-			$by_folder[ $target_folder_id ][] = $att_id;
+			$by_folder[ $id_map[ $src_folder_id ] ][] = $att_id;
 		}
 
 		$assigned = 0;
 		foreach ( $by_folder as $target_folder_id => $att_ids ) {
-			$assigned += FolderRepository::assign_attachments( (int) $target_folder_id, array_unique( $att_ids ) );
+			foreach ( array_chunk( array_values( array_unique( $att_ids ) ), FolderRepository::MAX_ASSIGN_BATCH ) as $chunk ) {
+				$assigned += FolderRepository::assign_attachments( (int) $target_folder_id, $chunk );
+			}
 		}
 
 		FolderRepository::flush_cache();
