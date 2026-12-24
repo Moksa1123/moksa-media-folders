@@ -1,0 +1,740 @@
+# Copyright (C) 2026 MoksaWeb
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Moksa Media Folders 1.0.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-media-folders\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: moksa-media-folders\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: moksa-media-folders.php:3
+msgid "Moksa Media Folders"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: moksa-media-folders.php:4
+msgid "https://github.com/Moksa1123/moksa-media-folders"
+msgstr ""
+
+#. Description of the plugin
+#: moksa-media-folders.php:5
+msgid "Sort your WordPress media library into folders. Drag and drop, upload straight into a folder, and switch over from other folder plugins."
+msgstr ""
+
+#. Author of the plugin
+#: moksa-media-folders.php:9
+msgid "MoksaWeb"
+msgstr ""
+
+#. Author URI of the plugin
+#: moksa-media-folders.php:10
+msgid "https://moksaweb.com/"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:100 src/Admin/ToolsPage.php:109 src/Taxonomy/FolderTaxonomy.php:65
+msgid "Folders"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:101
+msgid "All Files"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:102 src/Admin/ToolsPage.php:117 src/Admin/ToolsPage.php:240 src/Taxonomy/FolderTaxonomy.php:358 src/Taxonomy/FolderTaxonomy.php:652
+msgid "Uncategorized"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:103
+msgid "New Folder"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:104
+msgid "New Subfolder"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:105
+msgid "Search folders…"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:106
+msgid "Rename"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:107
+msgid "More actions"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:108
+msgid "Color Tag"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:109
+msgid "No Color"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:110
+msgid "Download ZIP"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:111
+msgid "Delete"
+msgstr ""
+
+#. translators: %s: folder name
+#: src/Admin/MediaAssets.php:113
+#, php-format
+msgid "Delete folder \"%s\"? Your media files will NOT be deleted — they will simply become uncategorized."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:114
+msgid "Folder name"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:115
+msgid "Save"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:116
+msgid "Cancel"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:117
+msgid "Collapse sidebar"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:118
+msgid "Expand sidebar"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:119
+msgid "Expand all folders"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:120
+msgid "Collapse all folders"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:121
+msgid "Sort folders A–Z"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:122
+msgid "Sort folders Z–A"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:123
+msgid "Folders sorted."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:124
+msgid "Include subfolders"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:125
+msgid "Sort media"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:126
+msgid "Date: Newest"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:127
+msgid "Date: Oldest"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:128
+msgid "Title: A → Z"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:129
+msgid "Title: Z → A"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:130
+msgid "Filename: A → Z"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:131
+msgid "Filename: Z → A"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:132
+msgid "Size: Largest"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:133
+msgid "Size: Smallest"
+msgstr ""
+
+#. translators: %s: maximum number of files that can be sorted by file name or size
+#: src/Admin/MediaAssets.php:136
+#, php-format
+msgid "Sorting by file name or size works for up to %s files. When the current view has more, files are shown newest first instead."
+msgstr ""
+
+#. translators: %d: number of selected media items
+#: src/Admin/MediaAssets.php:140
+#, php-format
+msgid "Move %d item(s)"
+msgstr ""
+
+#. translators: 1: number of moved media items, 2: target folder name
+#: src/Admin/MediaAssets.php:142
+#, php-format
+msgid "Moved %1$d item(s) to \"%2$s\"."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:143
+msgid "Folder created."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:144
+msgid "Folder renamed."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:145
+msgid "Folder deleted. Media files were kept safely."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:146
+msgid "Action failed. Please try again."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:147
+msgid "No matching folders."
+msgstr ""
+
+#: src/Admin/MediaAssets.php:148
+msgid "Import / Tools"
+msgstr ""
+
+#. translators: %s: target folder name
+#: src/Admin/MediaAssets.php:150
+#, php-format
+msgid "Uploads go to: %s"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:31 src/Admin/ToolsPage.php:32
+msgid "Folder Tools"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:66
+msgid "Migrating…"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:67 src/Admin/ToolsPage.php:176
+msgid "Import Now"
+msgstr ""
+
+#. translators: 1: newly created folders count, 2: matched existing folders count, 3: assigned media items count
+#: src/Admin/ToolsPage.php:69
+#, php-format
+msgid "Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:70
+msgid "Exporting…"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:71
+msgid "Importing…"
+msgstr ""
+
+#. translators: 1: created folders count, 2: matched by path count, 3: matched by SHA-1 count, 4: matched by ID count, 5: unmatched items count
+#: src/Admin/ToolsPage.php:73
+#, php-format
+msgid "Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched)."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:74
+msgid "Invalid JSON file. Please select a valid Moksa Media Folders export."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:75
+msgid "Settings saved."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:76
+msgid "Copied!"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:77 src/Admin/ToolsPage.php:322 src/Admin/ToolsPage.php:337 src/Admin/ToolsPage.php:352
+msgid "Copy"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:78
+msgid "Operation failed. Please check the browser console or try again."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:101
+msgid "Moksa Media Folders — Tools & Migration"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:103
+msgid "Import from other folder plugins, move folders between sites, and connect other systems through the REST API."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:113
+msgid "Total Media"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:128
+msgid "One-Click Migration"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:129
+msgid "Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin's data; nothing is changed or deleted there. Each file can be in one folder only: a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:139
+msgid "Detected"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:141
+msgid "Not Found"
+msgstr ""
+
+#. translators: %d: folder count
+#: src/Admin/ToolsPage.php:151
+#, php-format
+msgid "%d folders"
+msgstr ""
+
+#. translators: %d: assignment count
+#: src/Admin/ToolsPage.php:161
+#, php-format
+msgid "%d file assignments"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:186
+msgid "Cross-Site JSON Export / Import"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:187
+msgid "Exports folder hierarchy, sort order, color tags, relative file paths, and SHA-1 digests. Imports match media by relative file path first, then SHA-1, so changed attachment IDs do not break folder assignments. Files that cannot be matched are counted in the result and need to be filed by hand."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:191
+msgid "Download JSON Export"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:195
+msgid "Select JSON file to import:"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:199
+msgid "Import JSON"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:208
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:209
+msgid "Configure default upload behavior and uninstall cleanup preferences."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:214
+msgid "Default Upload Folder"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:218
+msgid "— None (Uncategorized unless uploaded inside a folder) —"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:230
+msgid "Startup Folder Behavior"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:234
+msgid "All Files (Default)"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:237
+msgid "Remember Last Opened Folder"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:243
+msgid "Specific Folder…"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:250
+msgid "Specific Startup Folder"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:254
+msgid "— Select a folder —"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:274
+msgid "User-Based Folder Isolation"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:275
+msgid "When enabled, non-administrator users (such as authors or editors) only see and manage their own folders. Administrators still see all folders."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:290
+msgid "Delete all folder data on plugin uninstall"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:291
+msgid "Off by default to protect your folder structure. Media files are never deleted."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:297
+msgid "Save Settings"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:305
+msgid "REST API for Automation"
+msgstr ""
+
+#. translators: %s: REST namespace base URL
+#: src/Admin/ToolsPage.php:310
+#, php-format
+msgid "Authenticated via WordPress Application Passwords or cookie nonce. Base endpoint: %s"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:325
+msgid "Idempotently resolves or creates nested folders (like mkdir -p) and returns the final folder_id."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:340
+msgid "Uploads a file directly into a folder or path with automatic SHA-1 deduplication (reuses existing attachment_id if identical)."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:355
+msgid "Streams a ZIP archive of all physical media files inside a folder (set include_children to true to add subfolders)."
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:47 src/Block/FolderGalleryBlock.php:74
+msgid "Moksa Folder Gallery"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:48
+msgid "Display a responsive image gallery dynamically sourced from a Moksa Media Folder."
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:49
+msgid "Folder Gallery Settings"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:50
+msgid "Select Folder"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:51
+msgid "— Choose a folder —"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:52
+msgid "Columns"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:53
+msgid "Image Size"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:54
+msgid "Thumbnail"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:55
+msgid "Medium"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:56
+msgid "Medium Large"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:57
+msgid "Large"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:58
+msgid "Full Size"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:59
+msgid "Link Images To"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:60
+msgid "None"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:61
+msgid "Full-size Image File"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:62
+msgid "Attachment Page"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:63
+msgid "Include Subfolders"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:64
+msgid "Maximum Images"
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:65
+msgid "Select a media folder in the block sidebar to display its gallery."
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:134
+msgid "Please select a media folder."
+msgstr ""
+
+#: src/Block/FolderGalleryBlock.php:160
+msgid "No images found in this folder."
+msgstr ""
+
+#: src/Importer/JsonPorter.php:100
+msgid "Invalid export file: missing \"folders\" array."
+msgstr ""
+
+#: src/Importer/MigrationManager.php:70
+msgid "Unsupported migration source."
+msgstr ""
+
+#: src/Importer/MigrationManager.php:81
+msgid "No folders were found for the selected plugin."
+msgstr ""
+
+#. translators: %s: name of the other media folder plugin
+#: src/Importer/MigrationManager.php:112 src/Importer/MigrationManager.php:182
+#, php-format
+msgid "Activate %s first, then come back to import its folders."
+msgstr ""
+
+#. translators: 1: installed version, 2: tested version
+#: src/Importer/MigrationManager.php:131
+#, php-format
+msgid "Installed version %1$s has not been verified (tested with %2$s). The import will still be attempted."
+msgstr ""
+
+#. translators: %s: name of the other media folder plugin
+#: src/Importer/MigrationManager.php:210
+#, php-format
+msgid "The installed version of %s could not be read. Please use the JSON import instead."
+msgstr ""
+
+#. translators: 1: minimum PHP version, 2: minimum WordPress version
+#: src/Plugin.php:80
+#, php-format
+msgid "Moksa Media Folders requires PHP %1$s+ and WordPress %2$s+."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:206 src/Repository/FolderRepository.php:330
+msgid "Folder name cannot be empty."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:213 src/Repository/FolderRepository.php:337
+msgid "Folder name exceeds the maximum length."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:223 src/Repository/FolderRepository.php:394
+msgid "Folder color must be a valid 6-digit hex code (e.g. #3b82f6)."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:233 src/Repository/FolderRepository.php:358
+msgid "Parent folder does not exist."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:240
+msgid "You do not have permission to use this parent folder."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:251 src/Repository/FolderRepository.php:289
+msgid "A folder with this name already exists at the same level."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:311 src/Repository/FolderRepository.php:424 src/Rest/FolderController.php:519
+msgid "Folder not found."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:318
+msgid "You do not have permission to modify this folder."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:349
+msgid "A folder cannot be its own parent."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:365
+msgid "You do not have permission to move into this parent folder."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:373
+msgid "Cannot move a folder into one of its own descendants."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:431
+msgid "You do not have permission to delete this folder."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:438
+msgid "This folder contains folders or files of other users. Ask an administrator to delete it."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:576
+msgid "Folder path cannot be empty."
+msgstr ""
+
+#: src/Repository/FolderRepository.php:583
+msgid "Folder path exceeds the maximum nesting depth."
+msgstr ""
+
+#: src/Rest/FolderController.php:369
+msgid "No file was uploaded. Send the file under the \"file\" field."
+msgstr ""
+
+#: src/Rest/FolderController.php:380
+msgid "Uploaded file could not be read."
+msgstr ""
+
+#: src/Rest/FolderController.php:392
+msgid "Sorry, you are not allowed to upload this file type."
+msgstr ""
+
+#: src/Rest/FolderController.php:405
+msgid "You do not have permission to upload into this folder."
+msgstr ""
+
+#: src/Rest/FolderController.php:507 src/Rest/FolderController.php:586
+msgid "PHP ZipArchive extension is not enabled on this server."
+msgstr ""
+
+#: src/Rest/FolderController.php:526
+msgid "You do not have permission to download this folder."
+msgstr ""
+
+#: src/Rest/FolderController.php:598
+msgid "This folder contains no media files to download."
+msgstr ""
+
+#. translators: %d: maximum number of files allowed per ZIP download
+#: src/Rest/FolderController.php:607
+#, php-format
+msgid "This folder exceeds the maximum of %d files per ZIP archive."
+msgstr ""
+
+#: src/Rest/FolderController.php:619
+msgid "Uploads directory could not be resolved."
+msgstr ""
+
+#: src/Rest/FolderController.php:632
+msgid "Could not create a temporary ZIP file."
+msgstr ""
+
+#: src/Rest/FolderController.php:642
+msgid "Could not open ZIP archive for writing."
+msgstr ""
+
+#: src/Rest/FolderController.php:681
+msgid "This folder exceeds the maximum total size allowed for ZIP downloads."
+msgstr ""
+
+#: src/Rest/FolderController.php:711
+msgid "No readable physical files were found in this folder."
+msgstr ""
+
+#: src/Rest/ToolsController.php:125
+msgid "Please provide a valid JSON export payload."
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:55
+msgid "Media Folders"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:56
+msgid "Media Folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:57
+msgid "Search Folders"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:58
+msgid "All Folders"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:59
+msgid "Parent Folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:60
+msgid "Parent Folder:"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:61
+msgid "Edit Folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:62
+msgid "Update Folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:63
+msgid "Add New Folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:64
+msgid "New Folder Name"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:355
+msgid "Keep the current folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:371 src/Taxonomy/FolderTaxonomy.php:613 src/Taxonomy/FolderTaxonomy.php:618
+msgid "Folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:505
+msgid "Filter by folder"
+msgstr ""
+
+#. translators: %d: total media count
+#: src/Taxonomy/FolderTaxonomy.php:512
+#, php-format
+msgid "All Folders (%d)"
+msgstr ""
+
+#. translators: %d: uncategorized media count
+#: src/Taxonomy/FolderTaxonomy.php:521
+#, php-format
+msgid "Uncategorized (%d)"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:614 src/Taxonomy/FolderTaxonomy.php:621
+msgid "File Size"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:658
+msgid "Another user's folder"
+msgstr ""
+
+#: src/Taxonomy/FolderTaxonomy.php:689
+msgid "Move to: Uncategorized"
+msgstr ""
+
+#. translators: %s: folder name
+#: src/Taxonomy/FolderTaxonomy.php:694
+#, php-format
+msgid "Move to: %s"
+msgstr ""
+
+#. translators: %d: number of media items moved
+#: src/Taxonomy/FolderTaxonomy.php:743
+#, php-format
+msgid "%d media item moved to folder."
+msgid_plural "%d media items moved to folder."
+msgstr[0] ""
+msgstr[1] ""

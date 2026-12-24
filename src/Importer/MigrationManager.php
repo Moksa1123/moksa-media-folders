@@ -1,6 +1,6 @@
 <?php
 /**
- * Lossless, idempotent migration engine for third-party media folder plugins.
+ * Idempotent migration engine for third-party media folder plugins.
  *
  * Reads source folders only through each source plugin's own PHP API or WordPress core
  * taxonomy functions. Source data is never written to or deleted.

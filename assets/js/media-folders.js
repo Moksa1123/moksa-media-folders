@@ -23,6 +23,7 @@
 		caret: [ { d: 'M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
 		search: [ { d: 'M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
 		collapse: [ { d: 'M3 4.75A.75.75 0 0 1 3.75 4h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 4.75ZM3 10a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 10Zm0 5.25a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
+		more: [ { d: 'M4 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z' } ],
 		edit: [ { d: 'm5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z' } ],
 		palette: [ { d: 'M10 2a8 8 0 1 0 0 16c.884 0 1.5-.694 1.5-1.5 0-.39-.145-.745-.384-1.015a1.5 1.5 0 0 1 1.123-2.485H14a4 4 0 0 0 4-4 7 7 0 0 0-8-7Zm-3.5 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm4 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z', fillRule: 'evenodd', clipRule: 'evenodd' } ],
 		zip: [
@@ -208,12 +209,17 @@
 		return state.loadingPromise;
 	}
 
+	// For callers that do not use the result. loadTree() has already shown the message.
+	function reloadTree() {
+		loadTree( true ).catch( () => {} );
+	}
+
 	function updateTreeFromResponse( data ) {
 		if ( data && data.tree ) {
 			state.tree = data.tree;
 			broadcastTreeUpdate();
 		} else {
-			loadTree( true );
+			reloadTree();
 		}
 	}
 
@@ -363,10 +369,37 @@
 		document.body.appendChild( menu );
 
 		const rect = menu.getBoundingClientRect();
-		const left = Math.min( window.innerWidth - rect.width - 8, Math.max( 8, event.clientX ) );
-		const top = Math.min( window.innerHeight - rect.height - 8, Math.max( 8, event.clientY ) );
+		const anchor = event.detail === 0 && event.type === 'click' ? event.currentTarget.getBoundingClientRect() : null;
+		const x = anchor ? anchor.left : event.clientX;
+		const y = anchor ? anchor.bottom : event.clientY;
+		const left = Math.min( window.innerWidth - rect.width - 8, Math.max( 8, x ) );
+		const top = Math.min( window.innerHeight - rect.height - 8, Math.max( 8, y ) );
 		menu.style.left = left + 'px';
 		menu.style.top = top + 'px';
+
+		// Opened from a button: arrow keys move through the items, and focus goes back afterwards.
+		const opener = event.type === 'click' ? event.currentTarget : null;
+		const buttons = Array.from( menu.querySelectorAll( '.mkmf-ctx-item' ) );
+		menu.addEventListener( 'keydown', ( e ) => {
+			const last = buttons.length - 1;
+			const at = buttons.indexOf( document.activeElement );
+			const next = {
+				ArrowDown: at >= last ? 0 : at + 1,
+				ArrowUp: at <= 0 ? last : at - 1,
+				Home: 0,
+				End: last,
+			}[ e.key ];
+			if ( next !== undefined ) {
+				e.preventDefault();
+				buttons[ next ].focus();
+			} else if ( e.key === 'Tab' ) {
+				closeContextMenu();
+				if ( opener ) {
+					opener.focus();
+				}
+			}
+		} );
+		buttons[ 0 ].focus( { preventScroll: true } );
 
 		const dismiss = ( e ) => {
 			if ( e.type === 'keydown' && e.key !== 'Escape' ) {
@@ -375,14 +408,19 @@
 			if ( e.type === 'mousedown' && menu.contains( e.target ) ) {
 				return;
 			}
-			closeContextMenu();
 			document.removeEventListener( 'mousedown', dismiss );
 			document.removeEventListener( 'keydown', dismiss );
+			// Already closed by choosing an item or by opening another menu.
+			if ( ! menu.isConnected ) {
+				return;
+			}
+			closeContextMenu();
+			if ( e.type === 'keydown' && opener ) {
+				opener.focus();
+			}
 		};
-		window.setTimeout( () => {
-			document.addEventListener( 'mousedown', dismiss );
-			document.addEventListener( 'keydown', dismiss );
-		}, 0 );
+		document.addEventListener( 'mousedown', dismiss );
+		document.addEventListener( 'keydown', dismiss );
 	}
 
 	/* ======================================================================
@@ -403,6 +441,12 @@
 			this.el = document.createElement( 'aside' );
 			this.el.className = 'mkmf-sidebar';
 			this.el.setAttribute( 'aria-label', i18n.folders || 'Folders' );
+
+			this.el.addEventListener( 'dragover', ( e ) => {
+				if ( isOwnDrag( e ) ) {
+					scrollWhileDragging( this.body, e.clientY );
+				}
+			} );
 
 			// Runs after the folder rows have handled the event.
 			[ 'dragover', 'dragleave' ].forEach( ( type ) => {
@@ -431,7 +475,7 @@
 						this.onSelect( this.activeFolder );
 					}
 				}
-			} );
+			} ).catch( () => {} );
 		}
 
 		destroy() {
@@ -443,6 +487,9 @@
 
 		buildShell() {
 			this.el.replaceChildren();
+			const inner = document.createElement( 'div' );
+			inner.className = 'mkmf-sidebar-inner';
+			this.el.appendChild( inner );
 
 			// Header
 			const head = document.createElement( 'div' );
@@ -484,7 +531,7 @@
 			actions.appendChild( toggleBtn );
 			head.appendChild( title );
 			head.appendChild( actions );
-			this.el.appendChild( head );
+			inner.appendChild( head );
 
 			// Body
 			const body = document.createElement( 'div' );
@@ -656,7 +703,8 @@
 			this.treeList.className = 'mkmf-tree-list';
 			body.appendChild( this.treeList );
 
-			this.el.appendChild( body );
+			inner.appendChild( body );
+			this.body = body;
 
 			// Footer
 			const footer = document.createElement( 'div' );
@@ -674,7 +722,7 @@
 				footer.appendChild( toolsLink );
 			}
 
-			this.el.appendChild( footer );
+			inner.appendChild( footer );
 
 			// Drag-to-resize handle on right edge
 			const resizeHandle = document.createElement( 'div' );
@@ -889,50 +937,9 @@
 				);
 
 				actions.appendChild(
-					this.buildMiniBtn( 'edit', i18n.rename, '', ( e ) => {
+					this.buildMiniBtn( 'more', i18n.moreActions, '', ( e ) => {
 						e.stopPropagation();
-						this.renamingId = Number( node.id );
-						this.inlineParentId = null;
-						this.renderTree();
-					} )
-				);
-
-				actions.appendChild(
-					this.buildMiniBtn( 'palette', i18n.color, '', ( e ) => {
-						e.stopPropagation();
-						openColorPopover( e.currentTarget, node, ( hex ) => {
-							apiRequest( '/folders/' + node.id, 'PATCH', { color: hex } )
-								.then( updateTreeFromResponse )
-								.catch( ( err ) => showToast( err.message, true ) );
-						} );
-					} )
-				);
-
-				if ( Number( node.count ) > 0 ) {
-					actions.appendChild(
-						this.buildMiniBtn( 'zip', i18n.downloadZip, '', ( e ) => {
-							e.stopPropagation();
-							window.location.href =
-								config.restUrl + '/folders/' + node.id + '/zip' + restQuery( { _wpnonce: config.nonce } );
-						} )
-					);
-				}
-
-				actions.appendChild(
-					this.buildMiniBtn( 'trash', i18n.delete, 'is-danger', ( e ) => {
-						e.stopPropagation();
-						openConfirmDelete( node, () => {
-							apiRequest( '/folders/' + node.id, 'DELETE' )
-								.then( ( data ) => {
-									if ( this.activeFolder === String( node.id ) ) {
-										this.selectFolder( 'all' );
-									}
-									updateTreeFromResponse( data );
-									this.onRefreshMedia();
-									showToast( i18n.folderDeleted );
-								} )
-								.catch( ( err ) => showToast( err.message, true ) );
-						} );
+						openNodeMenu( e );
 					} )
 				);
 
@@ -940,10 +947,8 @@
 
 				row.addEventListener( 'click', () => this.selectFolder( node.id ) );
 
-				// Right-click desktop context menu
-				row.addEventListener( 'contextmenu', ( e ) => {
-					e.preventDefault();
-					e.stopPropagation();
+				// Shared by right-click and the "More actions" button.
+				const openNodeMenu = ( e ) => {
 					const menuItems = [
 						{
 							icon: 'plus',
@@ -1015,6 +1020,11 @@
 						},
 					} );
 					openContextMenu( e, menuItems );
+				};
+				row.addEventListener( 'contextmenu', ( e ) => {
+					e.preventDefault();
+					e.stopPropagation();
+					openNodeMenu( e );
 				} );
 
 				// Drag folder to reparent
@@ -1061,6 +1071,10 @@
 			btn.type = 'button';
 			btn.className = 'mkmf-mini-btn' + ( extraClass ? ' ' + extraClass : '' );
 			btn.title = title || '';
+			btn.setAttribute( 'aria-label', title || '' );
+			if ( iconName === 'more' ) {
+				btn.setAttribute( 'aria-haspopup', 'menu' );
+			}
 			btn.appendChild( createSvgIcon( iconName ) );
 			btn.addEventListener( 'click', onClick );
 			return btn;
@@ -1259,6 +1273,43 @@
 		);
 	} );
 
+	const EDGE_SIZE = 36;
+	const edgeScroll = { el: null, step: 0, until: 0, frame: 0 };
+
+	// Scrolls the folder list while something is held near its top or bottom edge. Browsers repeat
+	// dragover while the pointer rests, so the scrolling stops shortly after the last one.
+	function scrollWhileDragging( el, y ) {
+		const rect = el.getBoundingClientRect();
+		edgeScroll.el = el;
+		// The list can reach past the window, so use the part of it that is on screen.
+		const adminBar = document.getElementById( 'wpadminbar' );
+		const top = Math.max( rect.top, adminBar ? adminBar.getBoundingClientRect().bottom : 0 );
+		const bottom = Math.min( rect.bottom, window.innerHeight );
+		edgeScroll.step = y > bottom - EDGE_SIZE ? 6 : y < top + EDGE_SIZE ? -6 : 0;
+		edgeScroll.until = window.performance.now() + 500;
+		if ( edgeScroll.step && ! edgeScroll.frame ) {
+			edgeScroll.frame = window.requestAnimationFrame( runEdgeScroll );
+		}
+	}
+
+	function runEdgeScroll( now ) {
+		if ( ! edgeScroll.step || ! state.dragPayload || now > edgeScroll.until ) {
+			edgeScroll.frame = 0;
+			return;
+		}
+		const el = edgeScroll.el;
+		const before = el.scrollTop;
+		el.scrollTop += edgeScroll.step;
+		if ( el.scrollTop === before ) {
+			// The list is at its end. Move the page while part of the list is still off screen.
+			const rect = el.getBoundingClientRect();
+			if ( edgeScroll.step > 0 ? rect.bottom > window.innerHeight : rect.top < 0 ) {
+				window.scrollBy( 0, edgeScroll.step );
+			}
+		}
+		edgeScroll.frame = window.requestAnimationFrame( runEdgeScroll );
+	}
+
 	let dragBadgeEl = null;
 
 	function getDragBadge() {
@@ -1347,7 +1398,7 @@
 					if ( uploads && uploads.some( ( attachment ) => attachment.get( 'uploading' ) ) ) {
 						return;
 					}
-					loadTree( true );
+					reloadTree();
 					if ( ! config.isListMode ) {
 						state.instances.forEach( ( inst ) => inst.onRefreshMedia() );
 					}
@@ -1533,6 +1584,16 @@
 		if ( ! config.isListMode ) {
 			return;
 		}
+
+		// "Add Media File" opens another page here, so the address tells it which folder is open.
+		if ( Number( config.currentList ) > 0 ) {
+			document.querySelectorAll( 'a.page-title-action[href*="media-new.php"]' ).forEach( ( link ) => {
+				const url = new window.URL( link.href );
+				url.searchParams.set( 'mkmf_folder', String( Number( config.currentList ) ) );
+				link.href = url.toString();
+			} );
+		}
+
 		const form = document.getElementById( 'posts-filter' );
 		if ( ! form || form.closest( '.mkmf-list-layout' ) ) {
 			return;
@@ -1610,7 +1671,7 @@
 				( data.includes( 'action=save-attachment-compat' ) && data.includes( 'mkmf_folder_id' ) )
 			) {
 				window.clearTimeout( state.treeTimer );
-				state.treeTimer = window.setTimeout( () => loadTree( true ), 200 );
+				state.treeTimer = window.setTimeout( reloadTree, 200 );
 			}
 		} );
 	}

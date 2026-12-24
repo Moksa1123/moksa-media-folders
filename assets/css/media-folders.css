@@ -48,6 +48,13 @@
 	overflow: hidden;
 }
 
+.mkmf-sidebar-inner {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
 /* Offset WordPress core toolbar & grid cleanly inside both upload.php and modals */
 /* With a "Load more" button WordPress positions the wrapper; with infinite scrolling, the list. */
 .attachments-browser.mkmf-has-sidebar > .media-toolbar,
@@ -63,9 +70,38 @@
 .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar {
 	position: relative;
 	min-height: calc(100vh - 150px);
+	overflow-anchor: none;
 	padding-left: var(--mkmf-offset);
 	box-sizing: border-box;
 	transition: padding-left 0.16s ease;
+}
+
+/* The page scrolls in Grid mode. Keep the folders in view, with their own scrollbar. */
+/* WordPress makes these three scroll containers, which would stop position: sticky from working. */
+.upload-php .media-frame.mode-grid:has(.mkmf-has-sidebar),
+.upload-php .media-frame.mode-grid .media-frame-content:has(> .mkmf-has-sidebar),
+.upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar {
+	overflow: clip;
+}
+
+.upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar .mkmf-sidebar {
+	display: block;
+	overflow: clip;
+}
+
+.upload-php .media-frame.mode-grid .mkmf-sidebar-inner {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 32px);
+	/* 65px: the space WordPress keeps for its footer, so the top stays in view at the end of the page. */
+	height: min(100%, calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 65px));
+}
+
+/* Below this width the admin bar scrolls away with the page. */
+@media screen and (max-width: 600px) {
+	.upload-php .media-frame.mode-grid .mkmf-sidebar-inner {
+		top: 0;
+		height: min(100%, calc(100vh - 65px));
+	}
 }
 
 .upload-php .media-frame.mode-grid .attachments-browser.mkmf-has-sidebar > .media-toolbar,
@@ -415,20 +451,43 @@
 	color: #ffffff;
 }
 
+/* Hidden without display: none, so the Tab key can reach the buttons. */
 .mkmf-node-actions {
-	display: none;
+	display: inline-flex;
+	position: absolute;
+	right: 8px;
+	opacity: 0;
+	pointer-events: none;
 	align-items: center;
 	gap: 2px;
 	flex-shrink: 0;
 }
 
 .mkmf-node-row:hover .mkmf-node-actions,
+.mkmf-node-row:focus-within .mkmf-node-actions,
 .mkmf-node-row.is-menu-open .mkmf-node-actions {
-	display: inline-flex;
+	position: static;
+	opacity: 1;
+	pointer-events: auto;
 }
 
-.mkmf-node-row:hover .mkmf-count-badge {
+.mkmf-node-row:hover .mkmf-count-badge,
+.mkmf-node-row:focus-within .mkmf-count-badge {
 	display: none;
+}
+
+/* Touch screens have no hover: always show the buttons, large enough to tap. */
+@media (hover: none) {
+	.mkmf-node-actions {
+		position: static;
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.mkmf-node-actions .mkmf-mini-btn {
+		width: 32px;
+		height: 32px;
+	}
 }
 
 .mkmf-mini-btn {

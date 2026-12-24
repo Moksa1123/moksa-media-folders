@@ -4,7 +4,7 @@ Tags: media library, media folders, media organizer, folders, gallery
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,15 @@ By default, uninstalling the plugin keeps your folders, so you do not lose your 
 6. Media → Folder Tools: migration from other folder plugins (Premio Folders detected in this example), JSON export/import, and settings.
 
 == Changelog ==
+
+= 1.0.2 =
+* New: Traditional Chinese (Taiwan) translation included.
+* New: in list view, "Add Media File" now uploads into the folder you have open. The page shows which folder that is.
+* Improved: folder names keep their full width when you point at them. Rename, color, ZIP download and delete are now under the "More actions" button, the same menu as right-click. The buttons also work with the keyboard and on touch screens.
+* Improved: in Grid mode the folder list stays in view while you scroll the page.
+* Improved: the folder list scrolls by itself when you drag files or folders to its top or bottom edge.
+* Improved: long command examples on the Folder Tools page wrap instead of being cut off.
+* Fixed: an unneeded error in the Firefox console when you leave the page while folders are loading.
 
 = 1.0.1 =
 * Fixed: on HTTPS sites with WordPress 7.2, images uploaded in Chrome while a folder was open were left uncategorized instead of going into that folder.

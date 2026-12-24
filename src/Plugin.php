@@ -14,6 +14,7 @@ use MoksaMediaFolders\Admin\ToolsPage;
 use MoksaMediaFolders\Block\FolderGalleryBlock;
 use MoksaMediaFolders\Rest\FolderController;
 use MoksaMediaFolders\Rest\ToolsController;
+use MoksaMediaFolders\Support\BundledTranslations;
 use MoksaMediaFolders\Taxonomy\FolderTaxonomy;
 
 defined( 'ABSPATH' ) || exit;
@@ -32,6 +33,7 @@ final class Plugin {
 	private function __construct() {}
 
 	public function boot(): void {
+		BundledTranslations::init();
 		if ( ! self::requirements_met() ) {
 			add_action( 'admin_notices', array( self::class, 'render_requirements_notice' ) );
 			return;

@@ -314,7 +314,8 @@
 	border-radius: 8px;
 	font-size: 11.5px;
 	line-height: 1.5;
-	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
 .mkmf-api-block pre code {

@@ -2,8 +2,8 @@
 /**
  * Admin submenu page: Media -> Folder Tools.
  *
- * Provides one-click lossless migration from other folder plugins,
- * cross-site resilient JSON export/import, ERP REST API reference, and plugin settings.
+ * Provides one-click migration from other folder plugins,
+ * cross-site resilient JSON export/import, REST API reference, and plugin settings.
  *
  * @package MoksaMediaFolders
  */
@@ -64,7 +64,7 @@ final class ToolsPage {
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
 					'migrating'     => __( 'Migrating…', 'moksa-media-folders' ),
-					'migrateNow'    => __( 'Import Now (Lossless)', 'moksa-media-folders' ),
+					'migrateNow'    => __( 'Import Now', 'moksa-media-folders' ),
 					/* translators: 1: newly created folders count, 2: matched existing folders count, 3: assigned media items count */
 					'migrateDone'   => __( 'Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched.', 'moksa-media-folders' ),
 					'exporting'     => __( 'Exporting…', 'moksa-media-folders' ),
@@ -100,7 +100,7 @@ final class ToolsPage {
 				<div>
 					<h1><?php esc_html_e( 'Moksa Media Folders — Tools & Migration', 'moksa-media-folders' ); ?></h1>
 					<p class="mkmf-tools-subtitle">
-						<?php esc_html_e( 'Zero custom database tables. Lossless migration, cross-site JSON portability, and ERP-ready REST API.', 'moksa-media-folders' ); ?>
+						<?php esc_html_e( 'Import from other folder plugins, move folders between sites, and connect other systems through the REST API.', 'moksa-media-folders' ); ?>
 					</p>
 				</div>
 				<div class="mkmf-tools-stats">
@@ -122,10 +122,10 @@ final class ToolsPage {
 			<div id="mkmf-tools-notice" class="mkmf-tools-notice" hidden></div>
 
 			<div class="mkmf-tools-grid">
-				<!-- One-Click Lossless Migration -->
+				<!-- One-Click Migration -->
 				<section class="mkmf-card mkmf-card-wide">
 					<div class="mkmf-card-head">
-						<h2><?php esc_html_e( 'One-Click Lossless Migration', 'moksa-media-folders' ); ?></h2>
+						<h2><?php esc_html_e( 'One-Click Migration', 'moksa-media-folders' ); ?></h2>
 						<p><?php esc_html_e( 'Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin\'s data; nothing is changed or deleted there. Each file can be in one folder only: a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder.', 'moksa-media-folders' ); ?></p>
 					</div>
 					<div class="mkmf-sources-grid">
@@ -173,7 +173,7 @@ final class ToolsPage {
 									data-source="<?php echo esc_attr( (string) $src['key'] ); ?>"
 									<?php disabled( ! $src['detected'] ); ?>
 								>
-									<?php esc_html_e( 'Import Now (Lossless)', 'moksa-media-folders' ); ?>
+									<?php esc_html_e( 'Import Now', 'moksa-media-folders' ); ?>
 								</button>
 							</div>
 						<?php endforeach; ?>
@@ -272,7 +272,7 @@ final class ToolsPage {
 								/>
 								<span>
 									<strong><?php esc_html_e( 'User-Based Folder Isolation', 'moksa-media-folders' ); ?></strong><br />
-									<small><?php esc_html_e( 'When enabled, non-administrator users (such as authors or instructors) only see and manage their own folders. Administrators still see all folders.', 'moksa-media-folders' ); ?></small>
+									<small><?php esc_html_e( 'When enabled, non-administrator users (such as authors or editors) only see and manage their own folders. Administrators still see all folders.', 'moksa-media-folders' ); ?></small>
 								</span>
 							</label>
 						</div>
@@ -299,10 +299,10 @@ final class ToolsPage {
 					</form>
 				</section>
 
-				<!-- ERP & Automation REST API Guide -->
+				<!-- REST API Guide -->
 				<section class="mkmf-card mkmf-card-wide">
 					<div class="mkmf-card-head">
-						<h2><?php esc_html_e( 'ERP & Automation REST API', 'moksa-media-folders' ); ?></h2>
+						<h2><?php esc_html_e( 'REST API for Automation', 'moksa-media-folders' ); ?></h2>
 						<p>
 							<?php
 							printf(
@@ -352,7 +352,7 @@ final class ToolsPage {
 									<?php esc_html_e( 'Copy', 'moksa-media-folders' ); ?>
 								</button>
 							</div>
-							<p class="mkmf-api-desc"><?php esc_html_e( 'Streams a ZIP archive of all physical media files inside a folder (pass ?include_children=true for subfolders).', 'moksa-media-folders' ); ?></p>
+							<p class="mkmf-api-desc"><?php esc_html_e( 'Streams a ZIP archive of all physical media files inside a folder (set include_children to true to add subfolders).', 'moksa-media-folders' ); ?></p>
 							<?php
 							$zip_cmd = "curl -L -o folder.zip \\\n  -u 'user:app_password' \\\n  '" . add_query_arg( 'include_children', 'true', $rest_base . '/folders/12/zip' ) . "'";
 							?>

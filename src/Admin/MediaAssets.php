@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace MoksaMediaFolders\Admin;
 
+use MoksaMediaFolders\Repository\FolderRepository;
+
 defined( 'ABSPATH' ) || exit;
 
 final class MediaAssets {
@@ -21,6 +23,53 @@ final class MediaAssets {
 	public static function init(): void {
 		add_action( 'wp_enqueue_media', array( self::class, 'enqueue_media_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_on_upload_screen' ) );
+		add_action( 'load-media-new.php', array( self::class, 'prepare_add_media_page' ) );
+	}
+
+	/**
+	 * Lets the "Add Media File" page upload into the folder named in its address.
+	 *
+	 * The folder is only passed along and shown here. Whether the user may use it is checked
+	 * again for every uploaded file, in FolderTaxonomy::on_add_attachment().
+	 */
+	public static function prepare_add_media_page(): void {
+		$raw_folder = filter_input( INPUT_GET, 'mkmf_folder', FILTER_DEFAULT );
+		if ( ! is_string( $raw_folder ) || ! ctype_digit( $raw_folder ) ) {
+			return;
+		}
+		$folder_id = absint( $raw_folder );
+		$term      = $folder_id > 0 ? get_term( $folder_id, MKMF_TAXONOMY ) : null;
+		if ( ! $term instanceof \WP_Term || ! FolderRepository::can_access_folder( $folder_id ) ) {
+			return;
+		}
+
+		// Sent with every file by the multi-file uploader.
+		add_filter(
+			'upload_post_params',
+			static function ( $params ) use ( $folder_id ) {
+				$params                = (array) $params;
+				$params['mkmf_folder'] = $folder_id;
+				return $params;
+			}
+		);
+
+		// Printed inside the form, so the field is also sent by the browser uploader.
+		add_action(
+			'pre-upload-ui',
+			static function () use ( $folder_id, $term ): void {
+				printf(
+					'<div class="notice notice-info inline mkmf-upload-target"><p>%s</p></div><input type="hidden" name="mkmf_folder" value="%d" />',
+					esc_html(
+						sprintf(
+							/* translators: %s: target folder name */
+							__( 'Uploads go to: %s', 'moksa-media-folders' ),
+							FolderRepository::display_name( $term )
+						)
+					),
+					absint( $folder_id )
+				);
+			}
+		);
 	}
 
 	public static function enqueue_on_upload_screen( string $hook_suffix ): void {
@@ -104,6 +153,7 @@ final class MediaAssets {
 					'newSubfolder'      => __( 'New Subfolder', 'moksa-media-folders' ),
 					'searchPlaceholder' => __( 'Search folders…', 'moksa-media-folders' ),
 					'rename'            => __( 'Rename', 'moksa-media-folders' ),
+					'moreActions'       => __( 'More actions', 'moksa-media-folders' ),
 					'color'             => __( 'Color Tag', 'moksa-media-folders' ),
 					'clearColor'        => __( 'No Color', 'moksa-media-folders' ),
 					'downloadZip'       => __( 'Download ZIP', 'moksa-media-folders' ),
