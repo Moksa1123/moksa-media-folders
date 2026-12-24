@@ -5,7 +5,7 @@ Sort your WordPress media library into folders. Drag and drop, upload straight i
 > This repository holds the same files as the WordPress.org package (no build step required), plus this README and the directory artwork in `.wordpress-org/`. Drop the `moksa-media-folders/` folder into `wp-content/plugins/` and activate.
 
 - **Requires:** WordPress 7.0+ (tested up to 7.2) · PHP 8.2+
-- **Version:** 1.0.2 · **License:** GPLv2 or later
+- **Version:** 1.0.3 · **License:** GPLv2 or later
 
 ---
 
@@ -32,9 +32,9 @@ Sort your WordPress media library into folders. Drag and drop, upload straight i
 
 ---
 
-## Migration: Supported Versions
+## Import: Supported Versions
 
-FileBird, Real Media Library and CatFolders must be active while you import. The importer was tested with FileBird 6.6.0, Real Media Library (Lite) 4.23.16 and CatFolders 2.5.8. Other versions are still attempted and marked as not verified; if a version cannot be read, use the JSON export/import instead. When FileBird or CatFolders keeps separate folders per user, only the shared folders are imported.
+FileBird, Real Media Library and CatFolders must be active while you import. The importer was tested with the free version of FileBird 6.6.1, Real Media Library (Lite) 4.23.20 and CatFolders 2.5.9. Other versions are still attempted and marked as not verified; if a version cannot be read, use the JSON export/import instead. When FileBird or CatFolders has folders that belong to individual users, you choose before the import: import them too and keep their owners, or import only the shared folders. For the other plugins, all folders are imported as shared folders.
 
 Premio Folders, HappyFiles and Wicked Folders can be imported even after they are deactivated. The Premio Folders import was tested with version 3.3.2. The HappyFiles and Wicked Folders imports have not been tested with the real plugins yet.
 
@@ -52,7 +52,7 @@ Uninstalling keeps your folders by default. To remove all folder data, enable "D
 
 1. Download or clone this repository into `/wp-content/plugins/moksa-media-folders/`.
 2. Activate **Moksa Media Folders** in WordPress Plugins.
-3. Open **Media → Library** to organize your files, or go to **Media → Folder Tools** to migrate from an existing folder plugin.
+3. Open **Media → Library** to organize your files, or go to **Media → Folder Tools** to import from an existing folder plugin.
 
 ---
 

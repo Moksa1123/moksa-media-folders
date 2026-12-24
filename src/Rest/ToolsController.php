@@ -40,10 +40,20 @@ final class ToolsController {
 				'callback'            => array( $this, 'run_migration' ),
 				'permission_callback' => array( $this, 'can_manage' ),
 				'args'                => array(
-					'source' => array(
+					'source'   => array(
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+					),
+					'personal' => array(
+						'description' => 'What to do with folders that belong to one user in the source: keep their owner, or skip them. Required when there are any.',
+						'type'        => 'string',
+						'enum'        => array( MigrationManager::PERSONAL_KEEP, MigrationManager::PERSONAL_SKIP ),
+					),
+					'run'      => array(
+						'description' => 'The run value of the response before, to continue an import that is not done.',
+						'type'        => 'string',
+						'default'     => '',
 					),
 				),
 			)
@@ -102,8 +112,11 @@ final class ToolsController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function run_migration( WP_REST_Request $request ) {
-		$source = (string) $request->get_param( 'source' );
-		$result = MigrationManager::migrate( $source );
+		// A large library takes several requests: while the response says 'done' => false, repeat the request
+		// and add the 'run' value of the response.
+		$limit  = (int) ini_get( 'max_execution_time' );
+		$budget = $limit > 0 ? min( 10.0, $limit / 3 ) : 10.0;
+		$result = MigrationManager::migrate( (string) $request->get_param( 'source' ), (string) $request->get_param( 'personal' ), $budget, (string) $request->get_param( 'run' ) );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}

@@ -115,6 +115,9 @@
 
 	state.activeFolder = resolveInitialStartupFolder();
 
+	// Folder number in the filter of another plugin. "All files" can also be a word or empty there.
+	const filterNumber = ( value ) => Number( value ) || 0;
+
 	function persistState() {
 		try {
 			window.localStorage.setItem( 'mkmf_collapsed', state.collapsed ? '1' : '0' );
@@ -434,6 +437,8 @@
 			this.onRefreshMedia = options.onRefreshMedia || function () {};
 			this.onQueryChange = options.onQueryChange || null;
 			this.activeFolder = options.initialFolder || state.activeFolder || 'all';
+			// Another folder plugin decides what is shown, so no row here is marked as open.
+			this.otherShown = Boolean( options.otherShown );
 			this.searchTerm = '';
 			this.inlineParentId = null;
 			this.renamingId = null;
@@ -758,7 +763,21 @@
 			}
 		}
 
+		isOpen( id ) {
+			return ! this.otherShown && this.activeFolder === String( id );
+		}
+
+		// A folder of another plugin was chosen after ours.
+		giveWay( otherShown ) {
+			this.activeFolder = 'all';
+			state.activeFolder = 'all';
+			this.otherShown = otherShown;
+			persistState();
+			this.renderTree();
+		}
+
 		selectFolder( folderId ) {
+			this.otherShown = false;
 			this.activeFolder = String( folderId );
 			state.activeFolder = this.activeFolder;
 			persistState();
@@ -834,7 +853,7 @@
 			li.className = 'mkmf-node';
 
 			const row = document.createElement( 'div' );
-			row.className = 'mkmf-node-row' + ( this.activeFolder === String( id ) ? ' is-active' : '' );
+			row.className = 'mkmf-node-row' + ( this.isOpen( id ) ? ' is-active' : '' );
 			row.dataset.folderId = String( id );
 
 			const icon = document.createElement( 'span' );
@@ -874,7 +893,7 @@
 				li.appendChild( this.buildInlineRenameRow( node ) );
 			} else {
 				const row = document.createElement( 'div' );
-				row.className = 'mkmf-node-row' + ( this.activeFolder === String( node.id ) ? ' is-active' : '' );
+				row.className = 'mkmf-node-row' + ( this.isOpen( node.id ) ? ' is-active' : '' );
 				row.dataset.folderId = String( node.id );
 				row.draggable = true;
 
@@ -1516,12 +1535,63 @@
 					}
 				} );
 
+				// Other folder plugins filter the same list. The folder that was chosen last counts:
+				// ours takes their filter out of the query, theirs closes ours.
+				const others = config.otherFilters || [];
+				const showsOther = () => others.some( ( { param, all } ) =>
+					this.collection.props.has( param ) && filterNumber( this.collection.props.get( param ) ) !== all
+				);
+				others.forEach( ( { param } ) => {
+					this.listenTo( this.collection.props, 'change:' + param, ( props, value ) => {
+						if ( value === undefined || ! this._mkmfSidebar ) {
+							return;
+						}
+						this._mkmfSidebar.giveWay( showsOther() );
+						if ( props.has( 'mkmf_folder' ) ) {
+							props.set( 'mkmf_folder', 'all' );
+						}
+					} );
+				} );
+
+				// The folder open in the other plugin stays marked there, and a click on a marked folder
+				// is ignored by its tree. That click brings back the filter taken out for ours, unless more
+				// than one plugin could be meant.
+				const takenOut = {};
+				if ( others.length ) {
+					this._mkmfReopenOther = ( e ) => {
+						const row = e.target.closest( '[class*="-tree-treenode-selected"]' );
+						if ( ! row || ! e.target.closest( '[class*="-tree-node-content-wrapper"]' ) || ! this.collection ) {
+							return;
+						}
+						window.setTimeout( () => {
+							const left = others.filter( ( { param } ) => param in takenOut && ! this.collection.props.has( param ) );
+							if ( left.length === 1 ) {
+								this.collection.props.set( left[ 0 ].param, takenOut[ left[ 0 ].param ] );
+							}
+						} );
+					};
+					document.addEventListener( 'click', this._mkmfReopenOther, true );
+				}
+
 				const applyCollectionQuery = ( folderId ) => {
 					if ( this.collection && this.collection.props ) {
+						const dropped = this._mkmfSidebar.otherShown
+							? []
+							: others.filter( ( { param, all, keep } ) => this.collection.props.has( param ) &&
+								! ( keep && this.collection.props.get( param ) === all ) );
+						dropped.forEach( ( { param, all, keep } ) => {
+							takenOut[ param ] = this.collection.props.get( param );
+							if ( keep ) {
+								this.collection.props.set( param, all, { silent: true } );
+							} else {
+								this.collection.props.unset( param, { silent: true } );
+							}
+						} );
 						const query = {
 							mkmf_folder: folderId,
 							mkmf_include_children: state.includeChildren ? '1' : '0',
 							...orderProps(),
+							...( dropped.length ? { mkmf_ts: Date.now() } : {} ),
 						};
 						// WordPress only loads again when a value changes, so clearing the list
 						// for an unchanged query would leave it empty.
@@ -1539,6 +1609,7 @@
 				this._mkmfSidebar = new SidebarInstance( {
 					container: this.el,
 					initialFolder: state.activeFolder || 'all',
+					otherShown: ( state.activeFolder || 'all' ) === 'all' && showsOther(),
 					onSelect: ( folderId ) => {
 						applyCollectionQuery( folderId );
 					},
@@ -1567,6 +1638,10 @@
 			if ( this._mkmfDragObserver ) {
 				this._mkmfDragObserver.disconnect();
 				this._mkmfDragObserver = null;
+			}
+			if ( this._mkmfReopenOther ) {
+				document.removeEventListener( 'click', this._mkmfReopenOther, true );
+				this._mkmfReopenOther = null;
 			}
 			if ( this._mkmfSidebar ) {
 				this._mkmfSidebar.destroy();
@@ -1599,6 +1674,29 @@
 			return;
 		}
 
+		// The filter form holds the folder menus of all plugins. Only the one that counts is sent: the
+		// menu changed last, or the one the list shows now. Other plugins change their menu and send the
+		// form through jQuery, which plain listeners do not notice.
+		const others = config.otherFilters || [];
+		if ( others.length && window.jQuery ) {
+			const $form = window.jQuery( form );
+			const $ours = $form.find( 'select[name="mkmf_folder"]' );
+			const $theirs = $form.find( others.map( ( { param } ) => 'select[name="' + param + '"]' ).join( ',' ) );
+			let otherCounts = Boolean( config.otherShown );
+			$ours.on( 'change', () => {
+				otherCounts = false;
+			} );
+			$theirs.on( 'change', () => {
+				otherCounts = true;
+			} );
+			$form.on( 'submit', () => {
+				const $unused = otherCounts ? $ours : $theirs;
+				$unused.prop( 'disabled', true );
+				// The browser may bring back this page as it was left.
+				window.setTimeout( () => $unused.prop( 'disabled', false ) );
+			} );
+		}
+
 		const layout = document.createElement( 'div' );
 		layout.className = 'mkmf-list-layout';
 
@@ -1611,10 +1709,11 @@
 		const sidebar = new SidebarInstance( {
 			container: layout,
 			initialFolder: config.currentList || 'all',
+			otherShown: config.otherShown,
 			onSelect: ( folderId ) => {
 				const url = new window.URL( config.uploadUrl );
 				url.searchParams.set( 'mode', 'list' );
-				if ( folderId && folderId !== 'all' ) {
+				if ( folderId && ( folderId !== 'all' || others.length ) ) {
 					url.searchParams.set( 'mkmf_folder', folderId );
 				}
 				if ( state.includeChildren ) {

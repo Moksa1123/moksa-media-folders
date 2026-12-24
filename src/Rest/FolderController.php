@@ -543,16 +543,17 @@ final class FolderController {
 			}
 		);
 
-		$file_name = sanitize_file_name( $term->slug . '.zip' );
-		if ( '' === $file_name || '.zip' === $file_name ) {
-			$file_name = 'folder-' . $folder_id . '.zip';
-		}
+		$fallback  = 'folder-' . $folder_id . '.zip';
+		$file_name = sanitize_file_name( wp_specialchars_decode( $term->name, ENT_QUOTES ) );
+		$file_name = '' === $file_name ? $fallback : $file_name . '.zip';
+		// Browsers use filename*, which can hold any language. The plain filename is for clients that do not know it.
+		$ascii_name = 1 === preg_match( '/^[A-Za-z0-9._-]+$/', $file_name ) ? $file_name : $fallback;
 
 		if ( ! headers_sent() ) {
 			nocache_headers();
 			header( 'X-Content-Type-Options: nosniff' );
 			header( 'Content-Type: application/zip' );
-			header( 'Content-Disposition: attachment; filename="' . $file_name . '"' );
+			header( 'Content-Disposition: attachment; filename="' . $ascii_name . '"; filename*=UTF-8\'\'' . rawurlencode( $file_name ) );
 			header( 'Content-Length: ' . (string) filesize( $zip_path ) );
 		}
 

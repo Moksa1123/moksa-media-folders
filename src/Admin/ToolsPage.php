@@ -2,7 +2,7 @@
 /**
  * Admin submenu page: Media -> Folder Tools.
  *
- * Provides one-click migration from other folder plugins,
+ * Provides the import from other folder plugins,
  * cross-site resilient JSON export/import, REST API reference, and plugin settings.
  *
  * @package MoksaMediaFolders
@@ -63,19 +63,45 @@ final class ToolsPage {
 				'restUrl' => esc_url_raw( rest_url( 'moksa-folders/v1' ) ),
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
-					'migrating'     => __( 'Migrating…', 'moksa-media-folders' ),
-					'migrateNow'    => __( 'Import Now', 'moksa-media-folders' ),
+					'migrating'          => __( 'Importing…', 'moksa-media-folders' ),
+					'migrateNow'         => __( 'Import Now', 'moksa-media-folders' ),
 					/* translators: 1: newly created folders count, 2: matched existing folders count, 3: assigned media items count */
-					'migrateDone'   => __( 'Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched.', 'moksa-media-folders' ),
-					'exporting'     => __( 'Exporting…', 'moksa-media-folders' ),
-					'importing'     => __( 'Importing…', 'moksa-media-folders' ),
+					'migrateDone'        => __( 'Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched.', 'moksa-media-folders' ),
+					/* translators: 1: number of folders or files done, 2: total number */
+					'migrateFolders'     => __( 'Folders: %1$d of %2$d…', 'moksa-media-folders' ),
+					/* translators: 1: number of files done, 2: total number */
+					'migrateFiles'       => __( 'Files: %1$d of %2$d…', 'moksa-media-folders' ),
+					'migrateStopped'     => __( 'The import stopped before it was finished. Wait two minutes and run it again: what is missing will be added, and files that are in a folder by then stay there.', 'moksa-media-folders' ),
+					/* translators: 1: number of folders in the other plugin, 2: number of those folders that are now here */
+					'migratePartial'     => __( 'The import is not complete: %1$d folder(s) in the other plugin, %2$d of them imported.', 'moksa-media-folders' ),
+					/* translators: %1$d: number of files */
+					'migrateKept'        => __( '%1$d file(s) were already in a folder and stayed there.', 'moksa-media-folders' ),
+					/* translators: 1: number of folders, 2: number of files */
+					'migrateSkipped'     => __( '%1$d personal folder(s) were not imported, with %2$d file(s) that are in no shared folder.', 'moksa-media-folders' ),
+					/* translators: %1$d: number of files */
+					'migrateMultiple'    => __( '%1$d file(s) were in more than one folder. Each was put in one of them: a shared folder first, then the folder of the person who uploaded the file.', 'moksa-media-folders' ),
+					/* translators: %1$d: number of files */
+					'migrateMissing'     => __( '%1$d file(s) listed by the other plugin are no longer in the media library.', 'moksa-media-folders' ),
+					/* translators: %1$d: number of files */
+					'migrateFilesFailed' => __( '%1$d file(s) could not be put in a folder.', 'moksa-media-folders' ),
+					/* translators: %1$d: number of folders */
+					'migrateUnread'      => __( '%1$d folder(s) of the other plugin could not be read.', 'moksa-media-folders' ),
+					'migrateDeactivate'  => __( 'Check these numbers, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not.', 'moksa-media-folders' ),
+					'migrateFailed'      => __( 'These folders could not be created:', 'moksa-media-folders' ),
+					'migrateRelocated'   => __( 'These folders are in another place than in the other plugin:', 'moksa-media-folders' ),
+					'migrateOrphaned'    => __( 'The accounts that owned these folders no longer exist. The folders now belong to you:', 'moksa-media-folders' ),
+					'migrateUnsupported' => __( 'These are not regular folders and were not imported:', 'moksa-media-folders' ),
+					/* translators: %1$d: number of further folders that are not listed */
+					'migrateMore'        => __( 'and %1$d more', 'moksa-media-folders' ),
+					'exporting'          => __( 'Exporting…', 'moksa-media-folders' ),
+					'importing'          => __( 'Importing…', 'moksa-media-folders' ),
 					/* translators: 1: created folders count, 2: matched by path count, 3: matched by SHA-1 count, 4: matched by ID count, 5: unmatched items count */
-					'importDone'    => __( 'Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched).', 'moksa-media-folders' ),
-					'invalidJson'   => __( 'Invalid JSON file. Please select a valid Moksa Media Folders export.', 'moksa-media-folders' ),
-					'settingsSaved' => __( 'Settings saved.', 'moksa-media-folders' ),
-					'copied'        => __( 'Copied!', 'moksa-media-folders' ),
-					'copy'          => __( 'Copy', 'moksa-media-folders' ),
-					'errorGeneric'  => __( 'Operation failed. Please check the browser console or try again.', 'moksa-media-folders' ),
+					'importDone'         => __( 'Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched).', 'moksa-media-folders' ),
+					'invalidJson'        => __( 'Invalid JSON file. Please select a valid Moksa Media Folders export.', 'moksa-media-folders' ),
+					'settingsSaved'      => __( 'Settings saved.', 'moksa-media-folders' ),
+					'copied'             => __( 'Copied!', 'moksa-media-folders' ),
+					'copy'               => __( 'Copy', 'moksa-media-folders' ),
+					'errorGeneric'       => __( 'Operation failed. Please check the browser console or try again.', 'moksa-media-folders' ),
 				),
 			)
 		);
@@ -98,7 +124,7 @@ final class ToolsPage {
 		<div class="wrap mkmf-tools-wrap">
 			<header class="mkmf-tools-header">
 				<div>
-					<h1><?php esc_html_e( 'Moksa Media Folders — Tools & Migration', 'moksa-media-folders' ); ?></h1>
+					<h1><?php esc_html_e( 'Moksa Media Folders — Folder Tools', 'moksa-media-folders' ); ?></h1>
 					<p class="mkmf-tools-subtitle">
 						<?php esc_html_e( 'Import from other folder plugins, move folders between sites, and connect other systems through the REST API.', 'moksa-media-folders' ); ?>
 					</p>
@@ -122,11 +148,12 @@ final class ToolsPage {
 			<div id="mkmf-tools-notice" class="mkmf-tools-notice" hidden></div>
 
 			<div class="mkmf-tools-grid">
-				<!-- One-Click Migration -->
+				<!-- Import From Other Folder Plugins -->
 				<section class="mkmf-card mkmf-card-wide">
 					<div class="mkmf-card-head">
-						<h2><?php esc_html_e( 'One-Click Migration', 'moksa-media-folders' ); ?></h2>
-						<p><?php esc_html_e( 'Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin\'s data; nothing is changed or deleted there. Each file can be in one folder only: a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder.', 'moksa-media-folders' ); ?></p>
+						<h2><?php esc_html_e( 'Import from Other Folder Plugins', 'moksa-media-folders' ); ?></h2>
+						<p><?php esc_html_e( 'Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin\'s data; nothing is changed or deleted there. Each file can be in one folder only: during the first import, a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder. When you run an import again, files that are in a folder stay there.', 'moksa-media-folders' ); ?></p>
+						<p><?php esc_html_e( 'After the import, check the numbers in the result first, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not.', 'moksa-media-folders' ); ?></p>
 					</div>
 					<div class="mkmf-sources-grid">
 						<?php foreach ( $sources as $src ) : ?>
@@ -164,6 +191,9 @@ final class ToolsPage {
 										?>
 									</span>
 								</div>
+								<?php if ( $src['personal_folders'] > 0 ) : ?>
+									<?php self::render_personal_choice( $src, $user_based_mode ); ?>
+								<?php endif; ?>
 								<?php if ( '' !== (string) $src['message'] ) : ?>
 									<p class="mkmf-source-note"><?php echo esc_html( (string) $src['message'] ); ?></p>
 								<?php endif; ?>
@@ -171,7 +201,7 @@ final class ToolsPage {
 									type="button"
 									class="button <?php echo esc_attr( $src['detected'] ? 'button-primary' : '' ); ?> mkmf-btn-migrate"
 									data-source="<?php echo esc_attr( (string) $src['key'] ); ?>"
-									<?php disabled( ! $src['detected'] ); ?>
+									<?php disabled( ! $src['detected'] || $src['personal_folders'] > 0 ); ?>
 								>
 									<?php esc_html_e( 'Import Now', 'moksa-media-folders' ); ?>
 								</button>
@@ -362,6 +392,61 @@ final class ToolsPage {
 				</section>
 			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Asks what to do with folders that belong to one user in the source. Nothing is chosen in advance.
+	 *
+	 * @param array<string, mixed> $src             One entry of MigrationManager::detect_sources().
+	 * @param bool                 $user_based_mode Whether users only see their own folders here.
+	 */
+	private static function render_personal_choice( array $src, bool $user_based_mode ): void {
+		$name = 'mkmf-personal-' . $src['key'];
+		?>
+		<fieldset class="mkmf-personal" data-source="<?php echo esc_attr( (string) $src['key'] ); ?>">
+			<legend><?php esc_html_e( 'Some folders belong to individual users', 'moksa-media-folders' ); ?></legend>
+			<ul>
+				<li>
+					<?php
+					printf(
+						/* translators: 1: number of folders, 2: number of file assignments */
+						esc_html__( 'Shared: %1$d folders, %2$d file assignments', 'moksa-media-folders' ),
+						(int) $src['shared_folders'],
+						(int) $src['shared_assignments']
+					);
+					?>
+				</li>
+				<li>
+					<?php
+					printf(
+						/* translators: 1: number of folders, 2: number of users, 3: number of file assignments */
+						esc_html__( 'Personal: %1$d folders of %2$d user(s), %3$d file assignments', 'moksa-media-folders' ),
+						(int) $src['personal_folders'],
+						(int) $src['personal_owners'],
+						(int) $src['personal_assignments']
+					);
+					?>
+				</li>
+			</ul>
+			<label>
+				<input type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( MigrationManager::PERSONAL_KEEP ); ?>" />
+				<span><?php esc_html_e( 'Import all folders and keep their owners (recommended)', 'moksa-media-folders' ); ?></span>
+			</label>
+			<label>
+				<input type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( MigrationManager::PERSONAL_SKIP ); ?>" />
+				<span><?php esc_html_e( 'Import the shared folders only', 'moksa-media-folders' ); ?></span>
+			</label>
+			<p class="mkmf-source-note">
+				<?php
+				if ( $user_based_mode ) {
+					esc_html_e( 'User-Based Folder Isolation is on: people see their own folders, and only administrators see the shared ones.', 'moksa-media-folders' );
+				} else {
+					esc_html_e( 'User-Based Folder Isolation is off: everyone who can upload files will see the imported personal folders. To show people only their own, turn it on in the settings below first.', 'moksa-media-folders' );
+				}
+				?>
+			</p>
+		</fieldset>
 		<?php
 	}
 }

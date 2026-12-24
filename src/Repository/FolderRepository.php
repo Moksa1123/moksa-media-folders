@@ -194,11 +194,11 @@ final class FolderRepository {
 	}
 
 	/**
-	 * Creates a new media folder.
+	 * Creates a new media folder. It belongs to the current user unless another owner is given.
 	 *
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	public static function create_folder( string $name, int $parent_id = 0, string $color = '', ?int $order = null ) {
+	public static function create_folder( string $name, int $parent_id = 0, string $color = '', ?int $order = null, ?int $owner_id = null ) {
 		$name = sanitize_text_field( trim( $name ) );
 		if ( '' === $name ) {
 			return new \WP_Error(
@@ -268,7 +268,7 @@ final class FolderRepository {
 		}
 
 		$term_id = (int) $result['term_id'];
-		update_term_meta( $term_id, self::META_AUTHOR, get_current_user_id() );
+		update_term_meta( $term_id, self::META_AUTHOR, $owner_id ?? get_current_user_id() );
 		if ( '' !== $color ) {
 			update_term_meta( $term_id, self::META_COLOR, $color );
 		}

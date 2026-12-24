@@ -54,28 +54,119 @@
 		} );
 	}
 
-	// One-click migration buttons
+	function addNoticeList( title, items, total ) {
+		if ( ! total ) {
+			return;
+		}
+		const heading = document.createElement( 'p' );
+		heading.textContent = title;
+		const list = document.createElement( 'ul' );
+		items.forEach( ( item ) => {
+			const row = document.createElement( 'li' );
+			row.textContent = typeof item === 'string' ? item : item.from + ' → ' + item.to;
+			list.appendChild( row );
+		} );
+		if ( total > items.length ) {
+			const more = document.createElement( 'li' );
+			more.textContent = format( i18n.migrateMore, [ total - items.length ] );
+			list.appendChild( more );
+		}
+		noticeEl.append( heading, list );
+	}
+
+	function showImportResult( data ) {
+		const imported = data.folders_created + data.folders_reused;
+		const lines = [];
+		if ( ! data.complete ) {
+			lines.push( format( i18n.migratePartial, [ data.folders_total, imported ] ) );
+		}
+		lines.push( format( i18n.migrateDone, [ data.folders_created, data.folders_reused, data.assigned ] ) );
+		if ( data.folders_unread ) {
+			lines.push( format( i18n.migrateUnread, [ data.folders_unread ] ) );
+		}
+		if ( data.files_failed ) {
+			lines.push( format( i18n.migrateFilesFailed, [ data.files_failed ] ) );
+		}
+		if ( data.folders_skipped ) {
+			lines.push( format( i18n.migrateSkipped, [ data.folders_skipped, data.files_skipped ] ) );
+		}
+		if ( data.files_kept ) {
+			lines.push( format( i18n.migrateKept, [ data.files_kept ] ) );
+		}
+		if ( data.files_multiple ) {
+			lines.push( format( i18n.migrateMultiple, [ data.files_multiple ] ) );
+		}
+		if ( data.files_missing ) {
+			lines.push( format( i18n.migrateMissing, [ data.files_missing ] ) );
+		}
+		// An incomplete import has to be run again, for which the other plugin may have to stay active.
+		if ( data.complete && data.source_active ) {
+			lines.push( i18n.migrateDeactivate );
+		}
+		showNotice( '', data.complete ? 'success' : 'error' );
+		if ( ! noticeEl ) {
+			return;
+		}
+		lines.forEach( ( text ) => {
+			const line = document.createElement( 'p' );
+			line.textContent = text;
+			noticeEl.appendChild( line );
+		} );
+		addNoticeList( i18n.migrateFailed, data.details.failed, data.folders_failed );
+		addNoticeList( i18n.migrateRelocated, data.details.relocated, data.folders_relocated );
+		addNoticeList( i18n.migrateOrphaned, data.details.orphaned, data.folders_orphaned );
+		addNoticeList( i18n.migrateUnsupported, data.details.unsupported, data.folders_unsupported );
+	}
+
+	// A large library is imported in several requests. "last" is the progress after the request before,
+	// "same" how often it has not changed.
+	function runImport( btn, body, last, same ) {
+		return apiRequest( '/import/run', 'POST', body ).then(
+			( data ) => {
+				if ( ! data || data.done !== false ) {
+					return data;
+				}
+				const progress = data.folders_done + '/' + data.files_done;
+				const unchanged = progress === last ? same + 1 : 0;
+				if ( unchanged >= 2 ) {
+					throw new Error( i18n.migrateStopped );
+				}
+				btn.textContent = data.files_done
+					? format( i18n.migrateFiles, [ data.files_done, data.files_total ] )
+					: format( i18n.migrateFolders, [ data.folders_done, data.folders_total ] );
+				return runImport( btn, { ...body, run: data.run }, progress, unchanged );
+			},
+			( err ) => {
+				throw last ? new Error( i18n.migrateStopped + ' ' + ( err.message || '' ) ) : err;
+			}
+		);
+	}
+
+	document.querySelectorAll( '.mkmf-personal' ).forEach( ( box ) => {
+		const btn = document.querySelector( '.mkmf-btn-migrate[data-source="' + box.dataset.source + '"]' );
+		const update = () => {
+			btn.disabled = ! box.querySelector( 'input:checked' );
+		};
+		// The browser restores a former choice when the page is reloaded.
+		update();
+		box.addEventListener( 'change', update );
+	} );
+
+	// Import buttons
 	document.querySelectorAll( '.mkmf-btn-migrate' ).forEach( ( btn ) => {
 		btn.addEventListener( 'click', () => {
 			const source = btn.dataset.source;
 			if ( ! source ) {
 				return;
 			}
+			const choice = document.querySelector( '.mkmf-personal[data-source="' + source + '"] input:checked' );
+			const body = choice ? { source, personal: choice.value } : { source };
 			const origText = btn.textContent;
 			btn.disabled = true;
-			btn.textContent = i18n.migrating || 'Migrating…';
+			btn.textContent = i18n.migrating || 'Importing…';
 
-			apiRequest( '/import/run', 'POST', { source } )
-				.then( ( data ) => {
-					showNotice(
-						format( i18n.migrateDone, [
-							data.folders_created || 0,
-							data.folders_reused || 0,
-							data.assigned || 0,
-						] ),
-						'success'
-					);
-				} )
+			runImport( btn, body, '', 0 )
+				.then( showImportResult )
 				.catch( ( err ) => {
 					showNotice( err.message || i18n.errorGeneric, 'error' );
 				} )

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace MoksaMediaFolders\Taxonomy;
 
 use MoksaMediaFolders\Repository\FolderRepository;
+use MoksaMediaFolders\Support\OtherFolderFilters;
 use MoksaMediaFolders\Support\Sha1Helper;
 
 defined( 'ABSPATH' ) || exit;
@@ -494,10 +495,10 @@ final class FolderTaxonomy {
 			return;
 		}
 
-		$raw_current = filter_input( INPUT_GET, 'mkmf_folder', FILTER_DEFAULT );
-		$current     = is_string( $raw_current )
-			? sanitize_text_field( wp_unslash( $raw_current ) )
-			: 'all';
+		$current = self::list_folder();
+		if ( '' === $current ) {
+			$current = 'all';
+		}
 
 		$tree = FolderRepository::get_tree();
 		?>
@@ -553,6 +554,18 @@ final class FolderTaxonomy {
 	}
 
 	/**
+	 * Folder the list view shows: 'all', '-1', a folder ID, or '' when the address does not name one or
+	 * a folder of another plugin was chosen after it.
+	 */
+	public static function list_folder(): string {
+		$raw_folder = filter_input( INPUT_GET, 'mkmf_folder', FILTER_DEFAULT );
+		if ( ! is_string( $raw_folder ) || OtherFolderFilters::is_requested() ) {
+			return '';
+		}
+		return sanitize_text_field( wp_unslash( $raw_folder ) );
+	}
+
+	/**
 	 * Filters the main query on upload.php?mode=list.
 	 */
 	public static function filter_list_query( \WP_Query $query ): void {
@@ -567,8 +580,10 @@ final class FolderTaxonomy {
 			$query->set( 'author', get_current_user_id() );
 		}
 
-		$raw_folder = filter_input( INPUT_GET, 'mkmf_folder', FILTER_DEFAULT );
-		$folder     = is_string( $raw_folder ) ? sanitize_text_field( wp_unslash( $raw_folder ) ) : '';
+		$folder = self::list_folder();
+		if ( '' !== $folder ) {
+			OtherFolderFilters::leave_out_of( $query );
+		}
 
 		if ( '' !== $folder && 'all' !== $folder ) {
 			if ( '-1' !== $folder && FolderRepository::is_scoped_user() ) {

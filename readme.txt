@@ -4,7 +4,7 @@ Tags: media library, media folders, media organizer, folders, gallery
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ Source code and issue tracker: [github.com/Moksa1123/moksa-media-folders](https:
 
 1. Upload the `moksa-media-folders` folder to `/wp-content/plugins/` or install it directly from the WordPress Plugins screen.
 2. Activate the plugin.
-3. Open **Media → Library** to organize your files, or go to **Media → Folder Tools** to migrate from an existing folder plugin.
+3. Open **Media → Library** to organize your files, or go to **Media → Folder Tools** to import from an existing folder plugin.
 
 == Frequently Asked Questions ==
 
@@ -51,17 +51,21 @@ Source code and issue tracker: [github.com/Moksa1123/moksa-media-folders](https:
 
 No. Deleting a folder only removes the grouping and moves its files back to Uncategorized. The files and their addresses stay the same.
 
-= Is migration from FileBird or Premio Folders safe to run more than once? =
+= Is the import from FileBird or Premio Folders safe to run more than once? =
 
-Yes. The import only reads the other plugin's data. Running it again uses the folders that are already there instead of creating duplicates.
+Yes. The import only reads the other plugin's data. Running it again uses the folders that are already there instead of creating duplicates, and only files that are not in any folder yet are sorted. Imported folders that you have deleted since are created again.
 
-Each file can be in one folder only. If you have already sorted a file in Moksa Media Folders and the other plugin also has it in a folder, the import moves it to the imported folder.
+Each file can be in one folder only. If you have already sorted a file in Moksa Media Folders and the other plugin also has it in a folder, the first import moves it to the imported folder.
 
 = Which versions of the other folder plugins are supported? =
 
-FileBird, Real Media Library and CatFolders must be active while you import. The importer was tested with FileBird 6.6.0, Real Media Library (Lite) 4.23.16 and CatFolders 2.5.8. Other versions are still attempted and marked as not verified; if a version cannot be read, use the JSON export/import instead. When FileBird or CatFolders keeps separate folders per user, only the shared folders are imported.
+FileBird, Real Media Library and CatFolders must be active while you import. Deactivate them only after the import is complete and you have checked the numbers. The importer was tested with the free version of FileBird 6.6.1, Real Media Library (Lite) 4.23.20 and CatFolders 2.5.9. Other versions are still attempted and marked as not verified; if a version cannot be read, use the JSON export/import instead. When FileBird or CatFolders has folders that belong to individual users, you choose before the import: import them too and keep their owners, or import only the shared folders. For the other plugins, all folders are imported as shared folders.
 
 Premio Folders, HappyFiles and Wicked Folders can be imported even after they are deactivated. The Premio Folders import was tested with version 3.3.2. The HappyFiles and Wicked Folders imports have not been tested with the real plugins yet.
+
+= Files seem to be missing after the import. Are they gone? =
+
+No. While the other folder plugin is still active, both plugins filter the same media library. With FileBird, CatFolders and Real Media Library, the folder you clicked last decides which files are shown. Other folder plugins may keep filtering, so a folder here can look empty although its files are in it. Check the numbers in the import result, then deactivate the other folder plugin.
 
 = Why does sorting by file name or size fall back to newest first? =
 
@@ -98,9 +102,19 @@ By default, uninstalling the plugin keeps your folders, so you do not lose your 
 3. Drag files onto a folder to move them. Right-click a folder to add a subfolder, rename it, change its color tag, download it as a ZIP, or delete it.
 4. List view with a Folder column and bulk "Move to" actions.
 5. The Moksa Folder Gallery block shows the images of a chosen folder.
-6. Media → Folder Tools: migration from other folder plugins (Premio Folders detected in this example), JSON export/import, and settings.
+6. Media → Folder Tools: import from other folder plugins (Premio Folders detected in this example), JSON export/import, and settings.
 
 == Changelog ==
+
+= 1.0.3 =
+* Fixed: the import from FileBird and CatFolders left out folders that belong to individual users, and still reported success. **If you have imported from FileBird or CatFolders before, please run the import again after this update** to add what was left out. Files that are in a folder stay where they are. Files you have moved to Uncategorized, and imported folders you have deleted, come back if the other plugin still has them.
+* New: before the import you see how many folders are shared and how many belong to individual users, and choose whether to import the personal ones too.
+* Improved: folders with the same name that belong to different users are no longer merged.
+* Improved: after an import the number of folders is compared with FileBird and CatFolders. Anything that is missing or could not be imported is listed instead of being reported as success.
+* Fixed: while FileBird, CatFolders or Real Media Library was still active, folders could look empty after the import. The folder you click last, in either plugin, now decides which files are shown.
+* Improved: the Folder Tools page now tells you to check the numbers after the import and then deactivate the other folder plugin.
+* Improved: large libraries are imported in steps, and an interrupted import can be run again to add what is missing. Two imports can no longer run at the same time.
+* Fixed: a ZIP download is now named after its folder. Folder names in Chinese and other languages turned into codes before.
 
 = 1.0.2 =
 * New: Traditional Chinese (Taiwan) translation included.

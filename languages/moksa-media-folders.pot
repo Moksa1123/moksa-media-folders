@@ -2,8 +2,12 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moksa Media Folders 1.0.2\n"
+"Project-Id-Version: Moksa Media Folders 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-media-folders\n"
+"POT-Creation-Date: 2026-12-24T12:45:12+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,7 +26,9 @@ msgstr ""
 
 #. Description of the plugin
 #: moksa-media-folders.php:5
-msgid "Sort your WordPress media library into folders. Drag and drop, upload straight into a folder, and switch over from other folder plugins."
+msgid ""
+"Sort your WordPress media library into folders. Drag and drop, upload "
+"straight into a folder, and switch over from other folder plugins."
 msgstr ""
 
 #. Author of the plugin
@@ -35,380 +41,555 @@ msgstr ""
 msgid "https://moksaweb.com/"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:100 src/Admin/ToolsPage.php:109 src/Taxonomy/FolderTaxonomy.php:65
+#. translators: %s: target folder name
+#: src/Admin/MediaAssets.php:65 src/Admin/MediaAssets.php:199
+#, php-format
+msgid "Uploads go to: %s"
+msgstr ""
+
+#: src/Admin/MediaAssets.php:149 src/Admin/ToolsPage.php:134
+#: src/Taxonomy/FolderTaxonomy.php:65
 msgid "Folders"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:101
+#: src/Admin/MediaAssets.php:150
 msgid "All Files"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:102 src/Admin/ToolsPage.php:117 src/Admin/ToolsPage.php:240 src/Taxonomy/FolderTaxonomy.php:358 src/Taxonomy/FolderTaxonomy.php:652
+#: src/Admin/MediaAssets.php:151 src/Admin/ToolsPage.php:142
+#: src/Admin/ToolsPage.php:268 src/Taxonomy/FolderTaxonomy.php:358
+#: src/Taxonomy/FolderTaxonomy.php:652
 msgid "Uncategorized"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:103
+#: src/Admin/MediaAssets.php:152
 msgid "New Folder"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:104
+#: src/Admin/MediaAssets.php:153
 msgid "New Subfolder"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:105
+#: src/Admin/MediaAssets.php:154
 msgid "Search folders…"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:106
+#: src/Admin/MediaAssets.php:155
 msgid "Rename"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:107
+#: src/Admin/MediaAssets.php:156
 msgid "More actions"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:108
+#: src/Admin/MediaAssets.php:157
 msgid "Color Tag"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:109
+#: src/Admin/MediaAssets.php:158
 msgid "No Color"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:110
+#: src/Admin/MediaAssets.php:159
 msgid "Download ZIP"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:111
+#: src/Admin/MediaAssets.php:160
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: folder name
-#: src/Admin/MediaAssets.php:113
+#: src/Admin/MediaAssets.php:162
 #, php-format
-msgid "Delete folder \"%s\"? Your media files will NOT be deleted — they will simply become uncategorized."
+msgid ""
+"Delete folder \"%s\"? Your media files will NOT be deleted — they will "
+"simply become uncategorized."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:114
+#: src/Admin/MediaAssets.php:163
 msgid "Folder name"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:115
+#: src/Admin/MediaAssets.php:164
 msgid "Save"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:116
+#: src/Admin/MediaAssets.php:165
 msgid "Cancel"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:117
+#: src/Admin/MediaAssets.php:166
 msgid "Collapse sidebar"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:118
+#: src/Admin/MediaAssets.php:167
 msgid "Expand sidebar"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:119
+#: src/Admin/MediaAssets.php:168
 msgid "Expand all folders"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:120
+#: src/Admin/MediaAssets.php:169
 msgid "Collapse all folders"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:121
+#: src/Admin/MediaAssets.php:170
 msgid "Sort folders A–Z"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:122
+#: src/Admin/MediaAssets.php:171
 msgid "Sort folders Z–A"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:123
+#: src/Admin/MediaAssets.php:172
 msgid "Folders sorted."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:124
+#: src/Admin/MediaAssets.php:173
 msgid "Include subfolders"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:125
+#: src/Admin/MediaAssets.php:174
 msgid "Sort media"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:126
+#: src/Admin/MediaAssets.php:175
 msgid "Date: Newest"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:127
+#: src/Admin/MediaAssets.php:176
 msgid "Date: Oldest"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:128
+#: src/Admin/MediaAssets.php:177
 msgid "Title: A → Z"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:129
+#: src/Admin/MediaAssets.php:178
 msgid "Title: Z → A"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:130
+#: src/Admin/MediaAssets.php:179
 msgid "Filename: A → Z"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:131
+#: src/Admin/MediaAssets.php:180
 msgid "Filename: Z → A"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:132
+#: src/Admin/MediaAssets.php:181
 msgid "Size: Largest"
 msgstr ""
 
-#: src/Admin/MediaAssets.php:133
+#: src/Admin/MediaAssets.php:182
 msgid "Size: Smallest"
 msgstr ""
 
-#. translators: %s: maximum number of files that can be sorted by file name or size
-#: src/Admin/MediaAssets.php:136
+#. translators: %s: maximum number of files that can be sorted by file name or
+#. size
+#: src/Admin/MediaAssets.php:185
 #, php-format
-msgid "Sorting by file name or size works for up to %s files. When the current view has more, files are shown newest first instead."
+msgid ""
+"Sorting by file name or size works for up to %s files. When the current view"
+" has more, files are shown newest first instead."
 msgstr ""
 
 #. translators: %d: number of selected media items
-#: src/Admin/MediaAssets.php:140
+#: src/Admin/MediaAssets.php:189
 #, php-format
 msgid "Move %d item(s)"
 msgstr ""
 
 #. translators: 1: number of moved media items, 2: target folder name
-#: src/Admin/MediaAssets.php:142
+#: src/Admin/MediaAssets.php:191
 #, php-format
 msgid "Moved %1$d item(s) to \"%2$s\"."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:143
+#: src/Admin/MediaAssets.php:192
 msgid "Folder created."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:144
+#: src/Admin/MediaAssets.php:193
 msgid "Folder renamed."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:145
+#: src/Admin/MediaAssets.php:194
 msgid "Folder deleted. Media files were kept safely."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:146
+#: src/Admin/MediaAssets.php:195
 msgid "Action failed. Please try again."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:147
+#: src/Admin/MediaAssets.php:196
 msgid "No matching folders."
 msgstr ""
 
-#: src/Admin/MediaAssets.php:148
+#: src/Admin/MediaAssets.php:197
 msgid "Import / Tools"
-msgstr ""
-
-#. translators: %s: target folder name
-#: src/Admin/MediaAssets.php:150
-#, php-format
-msgid "Uploads go to: %s"
 msgstr ""
 
 #: src/Admin/ToolsPage.php:31 src/Admin/ToolsPage.php:32
 msgid "Folder Tools"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:66
-msgid "Migrating…"
-msgstr ""
-
-#: src/Admin/ToolsPage.php:67 src/Admin/ToolsPage.php:176
-msgid "Import Now"
-msgstr ""
-
-#. translators: 1: newly created folders count, 2: matched existing folders count, 3: assigned media items count
-#: src/Admin/ToolsPage.php:69
-#, php-format
-msgid "Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched."
-msgstr ""
-
-#: src/Admin/ToolsPage.php:70
-msgid "Exporting…"
-msgstr ""
-
-#: src/Admin/ToolsPage.php:71
+#: src/Admin/ToolsPage.php:66 src/Admin/ToolsPage.php:96
 msgid "Importing…"
 msgstr ""
 
-#. translators: 1: created folders count, 2: matched by path count, 3: matched by SHA-1 count, 4: matched by ID count, 5: unmatched items count
+#: src/Admin/ToolsPage.php:67 src/Admin/ToolsPage.php:204
+msgid "Import Now"
+msgstr ""
+
+#. translators: 1: newly created folders count, 2: matched existing folders
+#. count, 3: assigned media items count
+#: src/Admin/ToolsPage.php:69
+#, php-format
+msgid ""
+"Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media "
+"item(s). Source data was left untouched."
+msgstr ""
+
+#. translators: 1: number of folders or files done, 2: total number
+#: src/Admin/ToolsPage.php:71
+#, php-format
+msgid "Folders: %1$d of %2$d…"
+msgstr ""
+
+#. translators: 1: number of files done, 2: total number
 #: src/Admin/ToolsPage.php:73
 #, php-format
-msgid "Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched)."
+msgid "Files: %1$d of %2$d…"
 msgstr ""
 
 #: src/Admin/ToolsPage.php:74
+msgid ""
+"The import stopped before it was finished. Wait two minutes and run it "
+"again: what is missing will be added, and files that are in a folder by then"
+" stay there."
+msgstr ""
+
+#. translators: 1: number of folders in the other plugin, 2: number of those
+#. folders that are now here
+#: src/Admin/ToolsPage.php:76
+#, php-format
+msgid ""
+"The import is not complete: %1$d folder(s) in the other plugin, %2$d of them"
+" imported."
+msgstr ""
+
+#. translators: %1$d: number of files
+#: src/Admin/ToolsPage.php:78
+#, php-format
+msgid "%1$d file(s) were already in a folder and stayed there."
+msgstr ""
+
+#. translators: 1: number of folders, 2: number of files
+#: src/Admin/ToolsPage.php:80
+#, php-format
+msgid ""
+"%1$d personal folder(s) were not imported, with %2$d file(s) that are in no "
+"shared folder."
+msgstr ""
+
+#. translators: %1$d: number of files
+#: src/Admin/ToolsPage.php:82
+#, php-format
+msgid ""
+"%1$d file(s) were in more than one folder. Each was put in one of them: a "
+"shared folder first, then the folder of the person who uploaded the file."
+msgstr ""
+
+#. translators: %1$d: number of files
+#: src/Admin/ToolsPage.php:84
+#, php-format
+msgid ""
+"%1$d file(s) listed by the other plugin are no longer in the media library."
+msgstr ""
+
+#. translators: %1$d: number of files
+#: src/Admin/ToolsPage.php:86
+#, php-format
+msgid "%1$d file(s) could not be put in a folder."
+msgstr ""
+
+#. translators: %1$d: number of folders
+#: src/Admin/ToolsPage.php:88
+#, php-format
+msgid "%1$d folder(s) of the other plugin could not be read."
+msgstr ""
+
+#: src/Admin/ToolsPage.php
+msgid "Check these numbers, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:89
+msgid "These folders could not be created:"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:90
+msgid "These folders are in another place than in the other plugin:"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:91
+msgid ""
+"The accounts that owned these folders no longer exist. The folders now "
+"belong to you:"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:92
+msgid "These are not regular folders and were not imported:"
+msgstr ""
+
+#. translators: %1$d: number of further folders that are not listed
+#: src/Admin/ToolsPage.php:94
+#, php-format
+msgid "and %1$d more"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:95
+msgid "Exporting…"
+msgstr ""
+
+#. translators: 1: created folders count, 2: matched by path count, 3: matched
+#. by SHA-1 count, 4: matched by ID count, 5: unmatched items count
+#: src/Admin/ToolsPage.php:98
+#, php-format
+msgid ""
+"Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by "
+"SHA-1, %4$d by ID (%5$d unmatched)."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:99
 msgid "Invalid JSON file. Please select a valid Moksa Media Folders export."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:75
+#: src/Admin/ToolsPage.php:100
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:76
+#: src/Admin/ToolsPage.php:101
 msgid "Copied!"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:77 src/Admin/ToolsPage.php:322 src/Admin/ToolsPage.php:337 src/Admin/ToolsPage.php:352
+#: src/Admin/ToolsPage.php:102 src/Admin/ToolsPage.php:350
+#: src/Admin/ToolsPage.php:365 src/Admin/ToolsPage.php:380
 msgid "Copy"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:78
+#: src/Admin/ToolsPage.php:103
 msgid "Operation failed. Please check the browser console or try again."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:101
-msgid "Moksa Media Folders — Tools & Migration"
-msgstr ""
-
-#: src/Admin/ToolsPage.php:103
-msgid "Import from other folder plugins, move folders between sites, and connect other systems through the REST API."
-msgstr ""
-
-#: src/Admin/ToolsPage.php:113
-msgid "Total Media"
+#: src/Admin/ToolsPage.php:126
+msgid "Moksa Media Folders — Folder Tools"
 msgstr ""
 
 #: src/Admin/ToolsPage.php:128
-msgid "One-Click Migration"
+msgid ""
+"Import from other folder plugins, move folders between sites, and connect "
+"other systems through the REST API."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:129
-msgid "Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin's data; nothing is changed or deleted there. Each file can be in one folder only: a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder."
+#: src/Admin/ToolsPage.php:138
+msgid "Total Media"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:139
+#: src/Admin/ToolsPage.php:153
+msgid "Import from Other Folder Plugins"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:154
+msgid ""
+"Imports folders from other media folder plugins. FileBird, Real Media "
+"Library and CatFolders must be active during the import. Imports can be run "
+"again safely and only read the other plugin's data; nothing is changed or "
+"deleted there. Each file can be in one folder only: during the first import,"
+" a file you have already sorted here moves to the imported folder if the "
+"other plugin also has it in a folder. When you run an import again, files "
+"that are in a folder stay there."
+msgstr ""
+
+#: src/Admin/ToolsPage.php
+msgid "After the import, check the numbers in the result first, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:164
 msgid "Detected"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:141
+#: src/Admin/ToolsPage.php:166
 msgid "Not Found"
 msgstr ""
 
 #. translators: %d: folder count
-#: src/Admin/ToolsPage.php:151
+#: src/Admin/ToolsPage.php:176
 #, php-format
 msgid "%d folders"
 msgstr ""
 
 #. translators: %d: assignment count
-#: src/Admin/ToolsPage.php:161
+#: src/Admin/ToolsPage.php:186
 #, php-format
 msgid "%d file assignments"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:186
+#: src/Admin/ToolsPage.php:214
 msgid "Cross-Site JSON Export / Import"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:187
-msgid "Exports folder hierarchy, sort order, color tags, relative file paths, and SHA-1 digests. Imports match media by relative file path first, then SHA-1, so changed attachment IDs do not break folder assignments. Files that cannot be matched are counted in the result and need to be filed by hand."
+#: src/Admin/ToolsPage.php:215
+msgid ""
+"Exports folder hierarchy, sort order, color tags, relative file paths, and "
+"SHA-1 digests. Imports match media by relative file path first, then SHA-1, "
+"so changed attachment IDs do not break folder assignments. Files that cannot"
+" be matched are counted in the result and need to be filed by hand."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:191
+#: src/Admin/ToolsPage.php:219
 msgid "Download JSON Export"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:195
+#: src/Admin/ToolsPage.php:223
 msgid "Select JSON file to import:"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:199
+#: src/Admin/ToolsPage.php:227
 msgid "Import JSON"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:208
+#: src/Admin/ToolsPage.php:236
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:209
+#: src/Admin/ToolsPage.php:237
 msgid "Configure default upload behavior and uninstall cleanup preferences."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:214
+#: src/Admin/ToolsPage.php:242
 msgid "Default Upload Folder"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:218
+#: src/Admin/ToolsPage.php:246
 msgid "— None (Uncategorized unless uploaded inside a folder) —"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:230
+#: src/Admin/ToolsPage.php:258
 msgid "Startup Folder Behavior"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:234
+#: src/Admin/ToolsPage.php:262
 msgid "All Files (Default)"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:237
+#: src/Admin/ToolsPage.php:265
 msgid "Remember Last Opened Folder"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:243
+#: src/Admin/ToolsPage.php:271
 msgid "Specific Folder…"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:250
+#: src/Admin/ToolsPage.php:278
 msgid "Specific Startup Folder"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:254
+#: src/Admin/ToolsPage.php:282
 msgid "— Select a folder —"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:274
+#: src/Admin/ToolsPage.php:302
 msgid "User-Based Folder Isolation"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:275
-msgid "When enabled, non-administrator users (such as authors or editors) only see and manage their own folders. Administrators still see all folders."
+#: src/Admin/ToolsPage.php:303
+msgid ""
+"When enabled, non-administrator users (such as authors or editors) only see "
+"and manage their own folders. Administrators still see all folders."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:290
+#: src/Admin/ToolsPage.php:318
 msgid "Delete all folder data on plugin uninstall"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:291
-msgid "Off by default to protect your folder structure. Media files are never deleted."
+#: src/Admin/ToolsPage.php:319
+msgid ""
+"Off by default to protect your folder structure. Media files are never "
+"deleted."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:297
+#: src/Admin/ToolsPage.php:325
 msgid "Save Settings"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:305
+#: src/Admin/ToolsPage.php:333
 msgid "REST API for Automation"
 msgstr ""
 
 #. translators: %s: REST namespace base URL
-#: src/Admin/ToolsPage.php:310
+#: src/Admin/ToolsPage.php:338
 #, php-format
-msgid "Authenticated via WordPress Application Passwords or cookie nonce. Base endpoint: %s"
+msgid ""
+"Authenticated via WordPress Application Passwords or cookie nonce. Base "
+"endpoint: %s"
 msgstr ""
 
-#: src/Admin/ToolsPage.php:325
-msgid "Idempotently resolves or creates nested folders (like mkdir -p) and returns the final folder_id."
+#: src/Admin/ToolsPage.php:353
+msgid ""
+"Idempotently resolves or creates nested folders (like mkdir -p) and returns "
+"the final folder_id."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:340
-msgid "Uploads a file directly into a folder or path with automatic SHA-1 deduplication (reuses existing attachment_id if identical)."
+#: src/Admin/ToolsPage.php:368
+msgid ""
+"Uploads a file directly into a folder or path with automatic SHA-1 "
+"deduplication (reuses existing attachment_id if identical)."
 msgstr ""
 
-#: src/Admin/ToolsPage.php:355
-msgid "Streams a ZIP archive of all physical media files inside a folder (set include_children to true to add subfolders)."
+#: src/Admin/ToolsPage.php:383
+msgid ""
+"Streams a ZIP archive of all physical media files inside a folder (set "
+"include_children to true to add subfolders)."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:406
+msgid "Some folders belong to individual users"
+msgstr ""
+
+#. translators: 1: number of folders, 2: number of file assignments
+#: src/Admin/ToolsPage.php:412
+#, php-format
+msgid "Shared: %1$d folders, %2$d file assignments"
+msgstr ""
+
+#. translators: 1: number of folders, 2: number of users, 3: number of file
+#. assignments
+#: src/Admin/ToolsPage.php:422
+#, php-format
+msgid "Personal: %1$d folders of %2$d user(s), %3$d file assignments"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:432
+msgid "Import all folders and keep their owners (recommended)"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:436
+msgid "Import the shared folders only"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:441
+msgid ""
+"User-Based Folder Isolation is on: people see their own folders, and only "
+"administrators see the shared ones."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:443
+msgid ""
+"User-Based Folder Isolation is off: everyone who can upload files will see "
+"the imported personal folders. To show people only their own, turn it on in "
+"the settings below first."
 msgstr ""
 
 #: src/Block/FolderGalleryBlock.php:47 src/Block/FolderGalleryBlock.php:74
@@ -416,7 +597,9 @@ msgid "Moksa Folder Gallery"
 msgstr ""
 
 #: src/Block/FolderGalleryBlock.php:48
-msgid "Display a responsive image gallery dynamically sourced from a Moksa Media Folder."
+msgid ""
+"Display a responsive image gallery dynamically sourced from a Moksa Media "
+"Folder."
 msgstr ""
 
 #: src/Block/FolderGalleryBlock.php:49
@@ -499,30 +682,53 @@ msgstr ""
 msgid "Invalid export file: missing \"folders\" array."
 msgstr ""
 
-#: src/Importer/MigrationManager.php:70
-msgid "Unsupported migration source."
+#. translators: 1: installed version, 2: tested version
+#: src/Importer/MigrationManager.php:102
+#, php-format
+msgid ""
+"Installed version %1$s has not been verified (tested with %2$s). The import "
+"will still be attempted."
 msgstr ""
 
-#: src/Importer/MigrationManager.php:81
+#: src/Importer/MigrationManager.php:173
+msgid ""
+"An import is already running, or was interrupted a moment ago. Please wait "
+"two minutes and try again."
+msgstr ""
+
+#: src/Importer/MigrationManager.php:192
 msgid "No folders were found for the selected plugin."
 msgstr ""
 
+#: src/Importer/MigrationManager.php:203
+msgid ""
+"Some folders belong to individual users. Choose whether to import them too, "
+"or only the shared folders."
+msgstr ""
+
+#. translators: 1: folder name, 2: display name of the user who owns the
+#. folder
+#: src/Importer/MigrationManager.php:446
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: src/Importer/SourceReader.php:107
+msgid "Unsupported import source."
+msgstr ""
+
 #. translators: %s: name of the other media folder plugin
-#: src/Importer/MigrationManager.php:112 src/Importer/MigrationManager.php:182
+#: src/Importer/SourceReader.php:118
 #, php-format
 msgid "Activate %s first, then come back to import its folders."
 msgstr ""
 
-#. translators: 1: installed version, 2: tested version
-#: src/Importer/MigrationManager.php:131
-#, php-format
-msgid "Installed version %1$s has not been verified (tested with %2$s). The import will still be attempted."
-msgstr ""
-
 #. translators: %s: name of the other media folder plugin
-#: src/Importer/MigrationManager.php:210
+#: src/Importer/SourceReader.php:146
 #, php-format
-msgid "The installed version of %s could not be read. Please use the JSON import instead."
+msgid ""
+"The installed version of %s could not be read. Please use the JSON import "
+"instead."
 msgstr ""
 
 #. translators: 1: minimum PHP version, 2: minimum WordPress version
@@ -531,19 +737,23 @@ msgstr ""
 msgid "Moksa Media Folders requires PHP %1$s+ and WordPress %2$s+."
 msgstr ""
 
-#: src/Repository/FolderRepository.php:206 src/Repository/FolderRepository.php:330
+#: src/Repository/FolderRepository.php:206
+#: src/Repository/FolderRepository.php:330
 msgid "Folder name cannot be empty."
 msgstr ""
 
-#: src/Repository/FolderRepository.php:213 src/Repository/FolderRepository.php:337
+#: src/Repository/FolderRepository.php:213
+#: src/Repository/FolderRepository.php:337
 msgid "Folder name exceeds the maximum length."
 msgstr ""
 
-#: src/Repository/FolderRepository.php:223 src/Repository/FolderRepository.php:394
+#: src/Repository/FolderRepository.php:223
+#: src/Repository/FolderRepository.php:394
 msgid "Folder color must be a valid 6-digit hex code (e.g. #3b82f6)."
 msgstr ""
 
-#: src/Repository/FolderRepository.php:233 src/Repository/FolderRepository.php:358
+#: src/Repository/FolderRepository.php:233
+#: src/Repository/FolderRepository.php:358
 msgid "Parent folder does not exist."
 msgstr ""
 
@@ -551,11 +761,13 @@ msgstr ""
 msgid "You do not have permission to use this parent folder."
 msgstr ""
 
-#: src/Repository/FolderRepository.php:251 src/Repository/FolderRepository.php:289
+#: src/Repository/FolderRepository.php:251
+#: src/Repository/FolderRepository.php:289
 msgid "A folder with this name already exists at the same level."
 msgstr ""
 
-#: src/Repository/FolderRepository.php:311 src/Repository/FolderRepository.php:424 src/Rest/FolderController.php:519
+#: src/Repository/FolderRepository.php:311
+#: src/Repository/FolderRepository.php:424 src/Rest/FolderController.php:519
 msgid "Folder not found."
 msgstr ""
 
@@ -580,7 +792,9 @@ msgid "You do not have permission to delete this folder."
 msgstr ""
 
 #: src/Repository/FolderRepository.php:438
-msgid "This folder contains folders or files of other users. Ask an administrator to delete it."
+msgid ""
+"This folder contains folders or files of other users. Ask an administrator "
+"to delete it."
 msgstr ""
 
 #: src/Repository/FolderRepository.php:576
@@ -645,7 +859,7 @@ msgstr ""
 msgid "No readable physical files were found in this folder."
 msgstr ""
 
-#: src/Rest/ToolsController.php:125
+#: src/Rest/ToolsController.php:138
 msgid "Please provide a valid JSON export payload."
 msgstr ""
 
@@ -693,7 +907,8 @@ msgstr ""
 msgid "Keep the current folder"
 msgstr ""
 
-#: src/Taxonomy/FolderTaxonomy.php:371 src/Taxonomy/FolderTaxonomy.php:613 src/Taxonomy/FolderTaxonomy.php:618
+#: src/Taxonomy/FolderTaxonomy.php:371 src/Taxonomy/FolderTaxonomy.php:613
+#: src/Taxonomy/FolderTaxonomy.php:618
 msgid "Folder"
 msgstr ""
 

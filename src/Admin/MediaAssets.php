@@ -13,6 +13,8 @@ declare( strict_types=1 );
 namespace MoksaMediaFolders\Admin;
 
 use MoksaMediaFolders\Repository\FolderRepository;
+use MoksaMediaFolders\Support\OtherFolderFilters;
+use MoksaMediaFolders\Taxonomy\FolderTaxonomy;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -101,6 +103,8 @@ final class MediaAssets {
 
 		$is_list_mode = false;
 		$current_list = 'all';
+		$others       = OtherFolderFilters::active();
+		$other_shown  = false;
 		if ( is_admin() ) {
 			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 			if ( $screen && 'upload' === $screen->id ) {
@@ -109,10 +113,12 @@ final class MediaAssets {
 					? sanitize_key( wp_unslash( $raw_mode ) )
 					: (string) get_user_option( 'media_library_mode', get_current_user_id() );
 				$is_list_mode = ( 'list' === $mode );
-				$raw_folder   = filter_input( INPUT_GET, 'mkmf_folder', FILTER_DEFAULT );
-				if ( is_string( $raw_folder ) ) {
-					$current_list = sanitize_text_field( wp_unslash( $raw_folder ) );
+				$list_folder  = FolderTaxonomy::list_folder();
+				if ( '' !== $list_folder ) {
+					$current_list = $list_folder;
 				}
+				// Without a folder of ours in the address, the other plugin decides what the list shows.
+				$other_shown = $is_list_mode && '' === $list_folder && ! OtherFolderFilters::shows_all();
 			}
 		}
 
@@ -132,6 +138,8 @@ final class MediaAssets {
 				'canManage'       => current_user_can( 'manage_options' ),
 				'isListMode'      => $is_list_mode,
 				'currentList'     => $current_list,
+				'otherFilters'    => $others,
+				'otherShown'      => $other_shown,
 				'startupMode'     => $startup_mode,
 				'startupFolderId' => absint( get_option( 'mkmf_startup_folder_id', 0 ) ),
 				'userBasedMode'   => '1' === get_option( 'mkmf_user_based_folders', '0' ),

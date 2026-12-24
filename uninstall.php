@@ -55,6 +55,8 @@ delete_post_meta_by_key( '_mkmf_sha1' );
 delete_post_meta_by_key( '_mkmf_filesize' );
 delete_option( 'mkmf_delete_data_on_uninstall' );
 delete_option( 'mkmf_migration_map' );
+delete_option( 'mkmf_migration_job' );
+delete_option( 'mkmf_migration.lock' );
 delete_option( 'mkmf_default_upload_folder' );
 delete_option( 'mkmf_startup_folder_mode' );
 delete_option( 'mkmf_startup_folder_id' );
