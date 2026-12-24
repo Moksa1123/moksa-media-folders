@@ -2,8 +2,8 @@
 /**
  * Plugin Name:        Moksa Media Folders
  * Plugin URI:         https://github.com/Moksa1123/moksa-media-folders
- * Description:        Lightweight, zero-custom-table WordPress media library folders with drag-and-drop organization, modal support across every editor, ERP-ready REST API (ensure-path & SHA-1 deduplicated upload), lossless migration from FileBird / Premio Folders, cross-site JSON export/import, and a dynamic folder gallery block.
- * Version:            1.0.0
+ * Description:        Sort your WordPress media library into folders. Drag and drop, upload straight into a folder, and switch over from other folder plugins.
+ * Version:            1.0.1
  * Requires at least:  7.0
  * Requires PHP:       8.2
  * Author:             MoksaWeb
@@ -19,7 +19,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-const MKMF_VERSION    = '1.0.0';
+const MKMF_VERSION    = '1.0.1';
 const MKMF_MIN_PHP    = '8.2';
 const MKMF_MIN_WP     = '7.0';
 const MKMF_TEXTDOMAIN = 'moksa-media-folders';

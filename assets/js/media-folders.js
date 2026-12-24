@@ -150,6 +150,11 @@
 		}, 2800 );
 	}
 
+	// With plain permalinks the REST base is index.php?rest_route=..., so it already has a query string.
+	function restQuery( args ) {
+		return ( config.restUrl.includes( '?' ) ? '&' : '?' ) + new URLSearchParams( args ).toString();
+	}
+
 	function apiRequest( path, method, body ) {
 		const options = {
 			method: method || 'GET',
@@ -187,7 +192,7 @@
 		if ( ! force && state.loadingPromise ) {
 			return state.loadingPromise;
 		}
-		const qs = force ? '?fresh=1' : '';
+		const qs = force ? restQuery( { fresh: '1' } ) : '';
 		state.loadingPromise = apiRequest( '/tree' + qs, 'GET' )
 			.then( ( data ) => {
 				state.tree = data;
@@ -908,7 +913,7 @@
 						this.buildMiniBtn( 'zip', i18n.downloadZip, '', ( e ) => {
 							e.stopPropagation();
 							window.location.href =
-								config.restUrl + '/folders/' + node.id + '/zip?_wpnonce=' + encodeURIComponent( config.nonce );
+								config.restUrl + '/folders/' + node.id + '/zip' + restQuery( { _wpnonce: config.nonce } );
 						} )
 					);
 				}
@@ -980,9 +985,12 @@
 									config.restUrl +
 									'/folders/' +
 									node.id +
-									'/zip?_wpnonce=' +
-									encodeURIComponent( config.nonce ) +
-									( state.includeChildren ? '&include_children=true' : '' );
+									'/zip' +
+									restQuery(
+										state.includeChildren
+											? { _wpnonce: config.nonce, include_children: 'true' }
+											: { _wpnonce: config.nonce }
+									);
 							},
 						} );
 					}
@@ -1325,41 +1333,83 @@
 		// Upload-to-active-folder hook via wp.Uploader
 		if ( window.wp.Uploader && window.wp.Uploader.prototype && ! window.wp.Uploader.prototype._mkmfPatched ) {
 			const origUploaderInit = window.wp.Uploader.prototype.init;
+			const uploads = window.wp.Uploader.queue;
+
+			// WordPress may take a file out of the uploader and add the same file again.
+			const folderOfFile = new WeakMap();
+
+			// WordPress does not add new files to a list that is filtered by folder, so the list
+			// is loaded again once nothing is uploading.
+			let refreshTimer = 0;
+			const refreshAfterUploads = () => {
+				window.clearTimeout( refreshTimer );
+				refreshTimer = window.setTimeout( () => {
+					if ( uploads && uploads.some( ( attachment ) => attachment.get( 'uploading' ) ) ) {
+						return;
+					}
+					loadTree( true );
+					if ( ! config.isListMode ) {
+						state.instances.forEach( ( inst ) => inst.onRefreshMedia() );
+					}
+				}, 450 );
+			};
+
+			// Images can be processed in the browser and sent to the REST API without going
+			// through the uploader, so its own events do not report them. WordPress empties this
+			// list when every upload is done, whichever way the files were sent.
+			if ( uploads ) {
+				uploads.on( 'reset', refreshAfterUploads );
+			}
+
 			window.wp.Uploader.prototype._mkmfPatched = true;
 			window.wp.Uploader.prototype.init = function () {
 				origUploaderInit.apply( this, arguments );
 				if ( this.uploader ) {
-					// Each file keeps the folder that was open when it was added, even if another
-					// folder is opened before its turn to upload. The priority puts this ahead of
-					// the WordPress handler, which starts the upload right away.
-					this.uploader.bind(
-						'FilesAdded',
-						( _up, files ) => {
-							files.forEach( ( file ) => {
-								file.mkmfFolder = Number( state.activeFolder );
-							} );
-						},
-						null,
-						100
-					);
-					this.uploader.bind( 'BeforeUpload', ( up, file ) => {
-						if ( file.mkmfFolder > 0 ) {
-							up.settings.multipart_params = up.settings.multipart_params || {};
-							up.settings.multipart_params.mkmf_folder = file.mkmfFolder;
-						} else if ( up.settings.multipart_params && up.settings.multipart_params.mkmf_folder ) {
+					let sendingFolder = 0;
+					const setFolderParam = ( up, folder ) => {
+						up.settings.multipart_params = up.settings.multipart_params || {};
+						if ( folder > 0 ) {
+							up.settings.multipart_params.mkmf_folder = folder;
+						} else {
 							delete up.settings.multipart_params.mkmf_folder;
 						}
-					} );
-					// Fires once, after the last file. WordPress does not add new files to a list
-					// that is filtered by folder, so the list is loaded again.
-					this.uploader.bind( 'UploadComplete', () => {
-						window.setTimeout( () => {
-							loadTree( true );
-							if ( ! config.isListMode ) {
-								state.instances.forEach( ( inst ) => inst.onRefreshMedia() );
+					};
+
+					// Each file keeps the folder that was open when it was added, even if another
+					// folder is opened before its turn to upload. The priority puts this ahead of
+					// the WordPress handlers: one starts the upload right away, the other copies
+					// the parameters for the images it sends to the REST API.
+					this.uploader.bind(
+						'FilesAdded',
+						( up, files ) => {
+							files.forEach( ( file ) => {
+								const source = file.getNative ? file.getNative() : null;
+								file.mkmfFolder = source && folderOfFile.has( source )
+									? folderOfFile.get( source )
+									: Number( state.activeFolder );
+								if ( source ) {
+									folderOfFile.set( source, file.mkmfFolder );
+								}
+							} );
+							if ( ! files.length ) {
+								return;
 							}
-						}, 450 );
+							setFolderParam( up, files[ 0 ].mkmfFolder );
+							// A file that is being sent right now still reads these parameters, so
+							// it gets its own folder back as soon as the new files are handed over.
+							if ( up.state === window.plupload.STARTED ) {
+								Promise.resolve().then( () => setFolderParam( up, sendingFolder ) );
+							}
+						},
+						null,
+						200
+					);
+					this.uploader.bind( 'BeforeUpload', ( up, file ) => {
+						sendingFolder = file.mkmfFolder;
+						setFolderParam( up, sendingFolder );
 					} );
+					// Fires once, after the last file the uploader sent itself.
+					this.uploader.bind( 'UploadComplete', refreshAfterUploads );
 				}
 			};
 		}
@@ -1539,6 +1589,11 @@
 					badge.textContent = sprintf( i18n.movingItems, ids.length );
 					e.dataTransfer.setDragImage( badge, 20, 16 );
 				} );
+			} );
+
+			// Also fires when the drag is cancelled, so a later drag of something else does not move these files.
+			tbody.addEventListener( 'dragend', () => {
+				state.dragPayload = null;
 			} );
 		}
 	}

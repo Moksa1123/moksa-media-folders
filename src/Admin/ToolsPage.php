@@ -184,7 +184,7 @@ final class ToolsPage {
 				<section class="mkmf-card">
 					<div class="mkmf-card-head">
 						<h2><?php esc_html_e( 'Cross-Site JSON Export / Import', 'moksa-media-folders' ); ?></h2>
-						<p><?php esc_html_e( 'Exports folder hierarchy, sort order, color tags, relative file paths, and SHA-1 digests. Imports match media by relative file path first, then SHA-1, so moving across sites never breaks folder assignments.', 'moksa-media-folders' ); ?></p>
+						<p><?php esc_html_e( 'Exports folder hierarchy, sort order, color tags, relative file paths, and SHA-1 digests. Imports match media by relative file path first, then SHA-1, so changed attachment IDs do not break folder assignments. Files that cannot be matched are counted in the result and need to be filed by hand.', 'moksa-media-folders' ); ?></p>
 					</div>
 					<div class="mkmf-porter-actions">
 						<button type="button" id="mkmf-btn-export" class="button button-primary">
@@ -354,7 +354,7 @@ final class ToolsPage {
 							</div>
 							<p class="mkmf-api-desc"><?php esc_html_e( 'Streams a ZIP archive of all physical media files inside a folder (pass ?include_children=true for subfolders).', 'moksa-media-folders' ); ?></p>
 							<?php
-							$zip_cmd = "curl -L -o folder.zip \\\n  -u 'user:app_password' \\\n  '" . $rest_base . "/folders/12/zip?include_children=true'";
+							$zip_cmd = "curl -L -o folder.zip \\\n  -u 'user:app_password' \\\n  '" . add_query_arg( 'include_children', 'true', $rest_base . '/folders/12/zip' ) . "'";
 							?>
 							<pre id="mkmf-code-zip"><code><?php echo esc_html( $zip_cmd ); ?></code></pre>
 						</div>

@@ -235,7 +235,7 @@ final class JsonPorter {
 	}
 
 	/**
-	 * Compares file names without folder and extension, so a file converted to another format still matches.
+	 * Compares file names without folder and extension. Whether the content differs is checked separately.
 	 */
 	private static function has_same_file_name( int $attachment_id, string $attached_file ): bool {
 		$local = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
