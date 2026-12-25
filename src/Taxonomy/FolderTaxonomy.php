@@ -540,7 +540,7 @@ final class FolderTaxonomy {
 		$prefix = str_repeat( '— ', $depth );
 		foreach ( $nodes as $node ) {
 			$id    = (string) $node['id'];
-			$label = $prefix . $node['name'] . ' (' . (int) $node['count'] . ')';
+			$label = $prefix . $node['name'] . ' (' . (int) ( $node['count_total'] ?? $node['count'] ) . ')';
 			printf(
 				'<option value="%s"%s>%s</option>',
 				esc_attr( $id ),

@@ -5,7 +5,7 @@ Sort your WordPress media library into folders. Drag and drop, upload straight i
 > This repository holds the same files as the WordPress.org package (no build step required), plus this README and the directory artwork in `.wordpress-org/`. Drop the `moksa-media-folders/` folder into `wp-content/plugins/` and activate.
 
 - **Requires:** WordPress 7.0+ (tested up to 7.2) · PHP 8.2+
-- **Version:** 1.0.3 · **License:** GPLv2 or later
+- **Version:** 1.1.0 · **License:** GPLv2 or later
 
 ---
 
@@ -14,7 +14,7 @@ Sort your WordPress media library into folders. Drag and drop, upload straight i
 - **Folders right in your media library** — See the folder tree next to your files in grid view, in list view, and in the window that opens when you add an image to a post, page or product.
 - **Drag and drop** — Drag one file or many onto a folder. Drag folders to nest them or move them back to the top level.
 - **Upload straight into a folder** — Open a folder, upload, and the new files are already filed.
-- **Find things faster** — Search folders by name, give them colors, include subfolders with one click, and start where you left off.
+- **Find things faster** — Search folders by name, give them colors, include subfolders with one click, and start where you left off. The numbers next to your folders can count the files in subfolders too.
 - **Sort your way** — Sort folders A–Z or Z–A, and sort files by date, title, file name or file size. Sorting by file name or size works for up to 5,000 files in the current view; with more, the newest files are shown first.
 - **Download a folder as a ZIP** — Right-click a folder to download its files.
 - **Folder gallery block** — Show the images of a folder on any page, in 2 to 6 columns. Add a file to the folder and the page follows.

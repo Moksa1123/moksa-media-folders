@@ -41,6 +41,13 @@ final class FolderRepository {
 	}
 
 	/**
+	 * Returns whether the numbers next to the folders include their subfolders.
+	 */
+	public static function counts_subfolders(): bool {
+		return 'total' === get_option( 'mkmf_folder_count_mode', 'direct' );
+	}
+
+	/**
 	 * Checks whether a user can access and manage a specific folder term.
 	 */
 	public static function can_access_folder( int $term_id, ?int $user_id = null ): bool {
@@ -74,13 +81,19 @@ final class FolderRepository {
 	/**
 	 * Returns the full folder tree, flat list, and global media counts.
 	 *
+	 * "count" is the number of files in the folder itself. "count_total", with the files in its
+	 * subfolders, is only there when the site shows that number.
+	 *
 	 * @return array{folders: array<int, array<string, mixed>>, flat: array<int, array<string, mixed>>, counts: array{all: int, uncategorized: int}}
 	 */
 	public static function get_tree( bool $skip_cache = false ): array {
+		// Neither setting is autoloaded: read both with one query.
+		wp_prime_option_caches( array( 'mkmf_user_based_folders', 'mkmf_folder_count_mode' ) );
 		$scoped    = self::is_scoped_user();
 		$uid       = $scoped ? get_current_user_id() : 0;
 		$ver       = (int) wp_cache_get( self::CACHE_VER_KEY, 'moksa_media_folders' );
-		$cache_key = self::CACHE_KEY . '_v' . $ver . '_u' . $uid;
+		$totals    = self::counts_subfolders();
+		$cache_key = self::CACHE_KEY . '_v' . $ver . '_u' . $uid . ( $totals ? '_total' : '' );
 
 		if ( ! $skip_cache ) {
 			$cached = wp_cache_get( $cache_key, 'moksa_media_folders' );
@@ -96,9 +109,11 @@ final class FolderRepository {
 			)
 		);
 
-		$flat = array();
+		$flat    = array();
+		$parents = array();
 		if ( is_array( $terms ) ) {
 			foreach ( $terms as $term ) {
+				$parents[ (int) $term->term_id ] = (int) $term->parent;
 				if ( $scoped && ! self::can_access_folder( (int) $term->term_id, $uid ) ) {
 					continue;
 				}
@@ -116,6 +131,13 @@ final class FolderRepository {
 					'author'   => (int) get_term_meta( $term->term_id, self::META_AUTHOR, true ),
 					'children' => array(),
 				);
+			}
+		}
+
+		if ( $totals ) {
+			$numbers = self::roll_up_counts( $parents, array_column( $flat, 'count', 'id' ), self::get_shared_attachments() );
+			foreach ( $flat as $i => $node ) {
+				$flat[ $i ]['count_total'] = $numbers[ $node['id'] ];
 			}
 		}
 
@@ -162,6 +184,70 @@ final class FolderRepository {
 
 		wp_cache_set( $cache_key, $result, 'moksa_media_folders', 300 );
 		return $result;
+	}
+
+	/**
+	 * Adds the number of files in each folder to all folders above it. A file that is in several
+	 * folders counts once in every folder above them.
+	 *
+	 * @param array<int, int>   $parents Folder ID => parent ID, for all folders, so that a hidden folder does not cut off the ones below it.
+	 * @param array<int, int>   $counts  Folder ID => number of files in it, for the folders to return.
+	 * @param array<int, int[]> $shared  Attachment ID => folder IDs, for the files in more than one folder.
+	 * @return array<int, int> Folder ID => number of files including subfolders.
+	 */
+	public static function roll_up_counts( array $parents, array $counts, array $shared ): array {
+		$totals = array_fill_keys( array_keys( $counts ), 0 );
+		$chains = array();
+		foreach ( $counts as $id => $count ) {
+			$seen  = array();
+			$chain = array();
+			for ( $at = $id; $at > 0 && ! isset( $seen[ $at ] ); $at = $parents[ $at ] ?? 0 ) {
+				$seen[ $at ] = true;
+				if ( isset( $counts[ $at ] ) ) {
+					$chain[]        = $at;
+					$totals[ $at ] += $count;
+				}
+			}
+			$chains[ $id ] = $chain;
+		}
+
+		foreach ( $shared as $folders ) {
+			$counted = array();
+			foreach ( $folders as $folder ) {
+				foreach ( $chains[ $folder ] ?? array() as $at ) {
+					if ( isset( $counted[ $at ] ) ) {
+						--$totals[ $at ];
+					}
+					$counted[ $at ] = true;
+				}
+			}
+		}
+		return $totals;
+	}
+
+	/**
+	 * Returns the attachments that are in more than one folder, with their folders.
+	 *
+	 * @return array<int, int[]> Attachment ID => folder IDs.
+	 */
+	private static function get_shared_attachments(): array {
+		$ids = array_keys(
+			array_filter(
+				array_count_values( self::get_foldered_rows() ),
+				static function ( int $times ): bool {
+					return $times > 1;
+				}
+			)
+		);
+		if ( empty( $ids ) ) {
+			return array();
+		}
+		$terms  = wp_get_object_terms( $ids, MKMF_TAXONOMY, array( 'fields' => 'all_with_object_id' ) );
+		$shared = array();
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			$shared[ (int) $term->object_id ][] = (int) $term->term_id;
+		}
+		return $shared;
 	}
 
 	/**
@@ -787,6 +873,15 @@ final class FolderRepository {
 	 * @return int[]
 	 */
 	public static function get_all_foldered_attachment_ids(): array {
+		return array_values( array_unique( self::get_foldered_rows() ) );
+	}
+
+	/**
+	 * Returns the attachment ID of every assignment to a folder. A file in two folders is listed twice.
+	 *
+	 * @return int[]
+	 */
+	private static function get_foldered_rows(): array {
 		$folder_ids = get_terms(
 			array(
 				'taxonomy'   => MKMF_TAXONOMY,
@@ -794,10 +889,11 @@ final class FolderRepository {
 				'fields'     => 'ids',
 			)
 		);
-		if ( ! is_array( $folder_ids ) ) {
+		if ( ! is_array( $folder_ids ) || empty( $folder_ids ) ) {
 			return array();
 		}
-		return self::get_attachment_ids_in_folders( $folder_ids );
+		$ids = get_objects_in_term( array_map( 'intval', $folder_ids ), MKMF_TAXONOMY );
+		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
 	}
 
 	/**

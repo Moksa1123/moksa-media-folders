@@ -54,11 +54,21 @@
 		} );
 	}
 
-	function addNoticeList( title, items, total ) {
+	function updateStats( tree ) {
+		if ( ! tree || ! tree.counts || ! Array.isArray( tree.flat ) ) {
+			return;
+		}
+		const values = { folders: tree.flat.length, all: tree.counts.all, uncategorized: tree.counts.uncategorized };
+		document.querySelectorAll( '.mkmf-stat-value' ).forEach( ( el ) => {
+			el.textContent = String( values[ el.dataset.stat ] );
+		} );
+	}
+
+	function addNoticeList( title, items, total, folded ) {
 		if ( ! total ) {
 			return;
 		}
-		const heading = document.createElement( 'p' );
+		const heading = document.createElement( folded ? 'summary' : 'p' );
 		heading.textContent = title;
 		const list = document.createElement( 'ul' );
 		items.forEach( ( item ) => {
@@ -71,10 +81,17 @@
 			more.textContent = format( i18n.migrateMore, [ total - items.length ] );
 			list.appendChild( more );
 		}
-		noticeEl.append( heading, list );
+		if ( folded ) {
+			const details = document.createElement( 'details' );
+			details.append( heading, list );
+			noticeEl.append( details );
+		} else {
+			noticeEl.append( heading, list );
+		}
 	}
 
 	function showImportResult( data ) {
+		updateStats( data.tree );
 		const imported = data.folders_created + data.folders_reused;
 		const lines = [];
 		if ( ! data.complete ) {
@@ -116,6 +133,7 @@
 		addNoticeList( i18n.migrateRelocated, data.details.relocated, data.folders_relocated );
 		addNoticeList( i18n.migrateOrphaned, data.details.orphaned, data.folders_orphaned );
 		addNoticeList( i18n.migrateUnsupported, data.details.unsupported, data.folders_unsupported );
+		addNoticeList( i18n.migrateMultipleList, data.details.multiple, data.files_multiple, true );
 	}
 
 	// A large library is imported in several requests. "last" is the progress after the request before,
@@ -234,6 +252,7 @@
 
 				apiRequest( '/import/json', 'POST', parsed )
 					.then( ( data ) => {
+						updateStats( data.tree );
 						showNotice(
 							format( i18n.importDone, [
 								data.folders_created || 0,
@@ -269,6 +288,7 @@
 			e.preventDefault();
 			const defaultFolder = document.getElementById( 'mkmf-default-upload-folder' );
 			const startupFolderId = document.getElementById( 'mkmf-startup-folder-id' );
+			const folderCountMode = document.getElementById( 'mkmf-folder-count-mode' );
 			const userBasedFolders = document.getElementById( 'mkmf-user-based-folders' );
 			const deleteOnUninstall = document.getElementById( 'mkmf-delete-on-uninstall' );
 
@@ -276,6 +296,7 @@
 				default_upload_folder: defaultFolder ? Number( defaultFolder.value ) : 0,
 				startup_folder_mode: startupModeSelect ? String( startupModeSelect.value ) : 'all',
 				startup_folder_id: startupFolderId ? Number( startupFolderId.value ) : 0,
+				folder_count_mode: folderCountMode ? String( folderCountMode.value ) : 'direct',
 				user_based_folders: userBasedFolders ? Boolean( userBasedFolders.checked ) : false,
 				delete_data_on_uninstall: deleteOnUninstall ? Boolean( deleteOnUninstall.checked ) : false,
 			} )

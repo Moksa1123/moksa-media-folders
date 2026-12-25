@@ -451,6 +451,45 @@
 	color: #ffffff;
 }
 
+.mkmf-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.mkmf-files-below {
+	margin: 0 0 12px;
+	padding: 10px 14px;
+	border: 1px solid #bfdbfe;
+	border-radius: 8px;
+	background: #eff6ff;
+	color: #1e40af;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.mkmf-files-below[hidden] {
+	display: none;
+}
+
+/* The file area of media modals is positioned absolutely, right below the toolbar. */
+.media-modal .attachments-browser.mkmf-has-sidebar > .mkmf-files-below {
+	position: absolute;
+	top: 84px;
+	left: calc(var(--mkmf-offset) + 16px);
+	right: 316px;
+	z-index: 1;
+	margin: 0;
+}
+
+.media-modal .attachments-browser.mkmf-has-sidebar.hide-sidebar > .mkmf-files-below {
+	right: 16px;
+}
+
 /* Hidden without display: none, so the Tab key can reach the buttons. */
 .mkmf-node-actions {
 	display: inline-flex;

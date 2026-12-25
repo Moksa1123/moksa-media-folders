@@ -35,184 +35,184 @@ msgid "https://moksaweb.com/"
 msgstr "https://moksaweb.com/"
 
 #. translators: %s: target folder name
-#: src/Admin/MediaAssets.php:65 src/Admin/MediaAssets.php:199
+#: src/Admin/MediaAssets.php:67 src/Admin/MediaAssets.php:211
 #, php-format
 msgid "Uploads go to: %s"
 msgstr "上傳至：%s"
 
-#: src/Admin/MediaAssets.php:149 src/Admin/ToolsPage.php:134 src/Taxonomy/FolderTaxonomy.php:65
+#: src/Admin/MediaAssets.php:157 src/Admin/ToolsPage.php:136 src/Taxonomy/FolderTaxonomy.php:66
 msgid "Folders"
 msgstr "資料夾"
 
-#: src/Admin/MediaAssets.php:150
+#: src/Admin/MediaAssets.php:158
 msgid "All Files"
 msgstr "全部檔案"
 
-#: src/Admin/MediaAssets.php:151 src/Admin/ToolsPage.php:142 src/Admin/ToolsPage.php:268 src/Taxonomy/FolderTaxonomy.php:358 src/Taxonomy/FolderTaxonomy.php:652
+#: src/Admin/MediaAssets.php:159 src/Admin/ToolsPage.php:144 src/Admin/ToolsPage.php:271 src/Importer/MigrationManager.php:726 src/Taxonomy/FolderTaxonomy.php:359 src/Taxonomy/FolderTaxonomy.php:667
 msgid "Uncategorized"
 msgstr "未分類"
 
-#: src/Admin/MediaAssets.php:152
+#: src/Admin/MediaAssets.php:160
 msgid "New Folder"
 msgstr "新增資料夾"
 
-#: src/Admin/MediaAssets.php:153
+#: src/Admin/MediaAssets.php:161
 msgid "New Subfolder"
 msgstr "新增子資料夾"
 
-#: src/Admin/MediaAssets.php:154
+#: src/Admin/MediaAssets.php:162
 msgid "Search folders…"
 msgstr "搜尋資料夾…"
 
-#: src/Admin/MediaAssets.php:155
+#: src/Admin/MediaAssets.php:163
 msgid "Rename"
 msgstr "重新命名"
 
-#: src/Admin/MediaAssets.php:156
+#: src/Admin/MediaAssets.php:164
 msgid "More actions"
 msgstr "更多操作"
 
-#: src/Admin/MediaAssets.php:157
+#: src/Admin/MediaAssets.php:165
 msgid "Color Tag"
 msgstr "顏色標籤"
 
-#: src/Admin/MediaAssets.php:158
+#: src/Admin/MediaAssets.php:166
 msgid "No Color"
 msgstr "無顏色"
 
-#: src/Admin/MediaAssets.php:159
+#: src/Admin/MediaAssets.php:167
 msgid "Download ZIP"
 msgstr "下載 ZIP"
 
-#: src/Admin/MediaAssets.php:160
+#: src/Admin/MediaAssets.php:168
 msgid "Delete"
 msgstr "刪除"
 
 #. translators: %s: folder name
-#: src/Admin/MediaAssets.php:162
+#: src/Admin/MediaAssets.php:170
 #, php-format
 msgid "Delete folder \"%s\"? Your media files will NOT be deleted — they will simply become uncategorized."
 msgstr "確定要刪除資料夾「%s」嗎？媒體檔案不會被刪除，只會變成未分類。"
 
-#: src/Admin/MediaAssets.php:163
+#: src/Admin/MediaAssets.php:171
 msgid "Folder name"
 msgstr "資料夾名稱"
 
-#: src/Admin/MediaAssets.php:164
+#: src/Admin/MediaAssets.php:172
 msgid "Save"
 msgstr "儲存"
 
-#: src/Admin/MediaAssets.php:165
+#: src/Admin/MediaAssets.php:173
 msgid "Cancel"
 msgstr "取消"
 
-#: src/Admin/MediaAssets.php:166
+#: src/Admin/MediaAssets.php:174
 msgid "Collapse sidebar"
 msgstr "收合側邊欄"
 
-#: src/Admin/MediaAssets.php:167
+#: src/Admin/MediaAssets.php:175
 msgid "Expand sidebar"
 msgstr "展開側邊欄"
 
-#: src/Admin/MediaAssets.php:168
+#: src/Admin/MediaAssets.php:176
 msgid "Expand all folders"
 msgstr "展開全部資料夾"
 
-#: src/Admin/MediaAssets.php:169
+#: src/Admin/MediaAssets.php:177
 msgid "Collapse all folders"
 msgstr "收合全部資料夾"
 
-#: src/Admin/MediaAssets.php:170
+#: src/Admin/MediaAssets.php:178
 msgid "Sort folders A–Z"
 msgstr "資料夾依名稱 A–Z 排序"
 
-#: src/Admin/MediaAssets.php:171
+#: src/Admin/MediaAssets.php:179
 msgid "Sort folders Z–A"
 msgstr "資料夾依名稱 Z–A 排序"
 
-#: src/Admin/MediaAssets.php:172
+#: src/Admin/MediaAssets.php:180
 msgid "Folders sorted."
 msgstr "資料夾已完成排序。"
 
-#: src/Admin/MediaAssets.php:173
+#: src/Admin/MediaAssets.php:181
 msgid "Include subfolders"
 msgstr "包含子資料夾"
 
-#: src/Admin/MediaAssets.php:174
+#: src/Admin/MediaAssets.php:186
 msgid "Sort media"
 msgstr "媒體排序方式"
 
-#: src/Admin/MediaAssets.php:175
+#: src/Admin/MediaAssets.php:187
 msgid "Date: Newest"
 msgstr "日期：由新到舊"
 
-#: src/Admin/MediaAssets.php:176
+#: src/Admin/MediaAssets.php:188
 msgid "Date: Oldest"
 msgstr "日期：由舊到新"
 
-#: src/Admin/MediaAssets.php:177
+#: src/Admin/MediaAssets.php:189
 msgid "Title: A → Z"
 msgstr "標題：A → Z"
 
-#: src/Admin/MediaAssets.php:178
+#: src/Admin/MediaAssets.php:190
 msgid "Title: Z → A"
 msgstr "標題：Z → A"
 
-#: src/Admin/MediaAssets.php:179
+#: src/Admin/MediaAssets.php:191
 msgid "Filename: A → Z"
 msgstr "檔案名稱：A → Z"
 
-#: src/Admin/MediaAssets.php:180
+#: src/Admin/MediaAssets.php:192
 msgid "Filename: Z → A"
 msgstr "檔案名稱：Z → A"
 
-#: src/Admin/MediaAssets.php:181
+#: src/Admin/MediaAssets.php:193
 msgid "Size: Largest"
 msgstr "大小：由大到小"
 
-#: src/Admin/MediaAssets.php:182
+#: src/Admin/MediaAssets.php:194
 msgid "Size: Smallest"
 msgstr "大小：由小到大"
 
 #. translators: %s: maximum number of files that can be sorted by file name or size
-#: src/Admin/MediaAssets.php:185
+#: src/Admin/MediaAssets.php:197
 #, php-format
 msgid "Sorting by file name or size works for up to %s files. When the current view has more, files are shown newest first instead."
 msgstr "依檔案名稱或大小排序最多支援 %s 個檔案。目前檢視的檔案超過這個數量時，會改為由新到舊顯示。"
 
 #. translators: %d: number of selected media items
-#: src/Admin/MediaAssets.php:189
+#: src/Admin/MediaAssets.php:201
 #, php-format
 msgid "Move %d item(s)"
 msgstr "移動 %d 個項目"
 
 #. translators: 1: number of moved media items, 2: target folder name
-#: src/Admin/MediaAssets.php:191
+#: src/Admin/MediaAssets.php:203
 #, php-format
 msgid "Moved %1$d item(s) to \"%2$s\"."
 msgstr "已將 %1$d 個項目移至「%2$s」。"
 
-#: src/Admin/MediaAssets.php:192
+#: src/Admin/MediaAssets.php:204
 msgid "Folder created."
 msgstr "資料夾已建立。"
 
-#: src/Admin/MediaAssets.php:193
+#: src/Admin/MediaAssets.php:205
 msgid "Folder renamed."
 msgstr "資料夾已重新命名。"
 
-#: src/Admin/MediaAssets.php:194
+#: src/Admin/MediaAssets.php:206
 msgid "Folder deleted. Media files were kept safely."
 msgstr "資料夾已刪除，媒體檔案都還在。"
 
-#: src/Admin/MediaAssets.php:195
+#: src/Admin/MediaAssets.php:207
 msgid "Action failed. Please try again."
 msgstr "操作失敗，請再試一次。"
 
-#: src/Admin/MediaAssets.php:196
+#: src/Admin/MediaAssets.php:208
 msgid "No matching folders."
 msgstr "找不到符合的資料夾。"
 
-#: src/Admin/MediaAssets.php:197
+#: src/Admin/MediaAssets.php:209
 msgid "Import / Tools"
 msgstr "匯入／工具"
 
@@ -220,11 +220,11 @@ msgstr "匯入／工具"
 msgid "Folder Tools"
 msgstr "資料夾工具"
 
-#: src/Admin/ToolsPage.php:66 src/Admin/ToolsPage.php:96
+#: src/Admin/ToolsPage.php:66 src/Admin/ToolsPage.php:98
 msgid "Importing…"
 msgstr "正在匯入…"
 
-#: src/Admin/ToolsPage.php:67 src/Admin/ToolsPage.php:204
+#: src/Admin/ToolsPage.php:67 src/Admin/ToolsPage.php:207
 msgid "Import Now"
 msgstr "立即匯入"
 
@@ -292,237 +292,237 @@ msgstr "%1$d 個檔案無法放進資料夾。"
 msgid "%1$d folder(s) of the other plugin could not be read."
 msgstr "對方外掛有 %1$d 個資料夾讀不到。"
 
-#: src/Admin/ToolsPage.php
+#: src/Admin/ToolsPage.php:89
 msgid "Check these numbers, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not."
 msgstr "請先核對這些數字，再停用原本的資料夾外掛。兩支外掛同時啟用時，另一支也可能篩選媒體庫，看起來像少了檔案，但檔案沒有不見。"
 
-#: src/Admin/ToolsPage.php:89
+#: src/Admin/ToolsPage.php:90
 msgid "These folders could not be created:"
 msgstr "這些資料夾無法建立："
 
-#: src/Admin/ToolsPage.php:90
+#: src/Admin/ToolsPage.php:91
 msgid "These folders are in another place than in the other plugin:"
 msgstr "這些資料夾的位置和對方外掛不同："
 
-#: src/Admin/ToolsPage.php:91
+#: src/Admin/ToolsPage.php:92
 msgid "The accounts that owned these folders no longer exist. The folders now belong to you:"
 msgstr "這些資料夾原本的擁有者帳號已經不存在，現在歸你所有："
 
-#: src/Admin/ToolsPage.php:92
+#: src/Admin/ToolsPage.php:94
 msgid "These are not regular folders and were not imported:"
 msgstr "這些不是一般資料夾，沒有匯入："
 
-#. translators: %1$d: number of further folders that are not listed
-#: src/Admin/ToolsPage.php:94
+#. translators: %1$d: number of further folders or files that are not listed
+#: src/Admin/ToolsPage.php:96
 #, php-format
 msgid "and %1$d more"
 msgstr "還有 %1$d 個"
 
-#: src/Admin/ToolsPage.php:95
+#: src/Admin/ToolsPage.php:97
 msgid "Exporting…"
 msgstr "正在匯出…"
 
 #. translators: 1: created folders count, 2: matched by path count, 3: matched by SHA-1 count, 4: matched by ID count, 5: unmatched items count
-#: src/Admin/ToolsPage.php:98
+#: src/Admin/ToolsPage.php:100
 #, php-format
 msgid "Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched)."
 msgstr "匯入完成：建立 %1$d 個資料夾；依檔案路徑對應 %2$d 個、依 SHA-1 對應 %3$d 個、依 ID 對應 %4$d 個 (%5$d 個無法對應)。"
 
-#: src/Admin/ToolsPage.php:99
+#: src/Admin/ToolsPage.php:101
 msgid "Invalid JSON file. Please select a valid Moksa Media Folders export."
 msgstr "JSON 檔案無效。請選取由 Moksa Media Folders 匯出的檔案。"
 
-#: src/Admin/ToolsPage.php:100
+#: src/Admin/ToolsPage.php:102
 msgid "Settings saved."
 msgstr "設定已儲存。"
 
-#: src/Admin/ToolsPage.php:101
+#: src/Admin/ToolsPage.php:103
 msgid "Copied!"
 msgstr "已複製！"
 
-#: src/Admin/ToolsPage.php:102 src/Admin/ToolsPage.php:350 src/Admin/ToolsPage.php:365 src/Admin/ToolsPage.php:380
+#: src/Admin/ToolsPage.php:104 src/Admin/ToolsPage.php:368 src/Admin/ToolsPage.php:383 src/Admin/ToolsPage.php:398
 msgid "Copy"
 msgstr "複製"
 
-#: src/Admin/ToolsPage.php:103
+#: src/Admin/ToolsPage.php:105
 msgid "Operation failed. Please check the browser console or try again."
 msgstr "操作失敗。請查看瀏覽器主控台，或再試一次。"
 
-#: src/Admin/ToolsPage.php:126
+#: src/Admin/ToolsPage.php:128
 msgid "Moksa Media Folders — Folder Tools"
 msgstr "Moksa Media Folders：資料夾工具"
 
-#: src/Admin/ToolsPage.php:128
+#: src/Admin/ToolsPage.php:130
 msgid "Import from other folder plugins, move folders between sites, and connect other systems through the REST API."
 msgstr "從其他資料夾外掛匯入、在網站之間搬移資料夾，並透過 REST API 連接其他系統。"
 
-#: src/Admin/ToolsPage.php:138
+#: src/Admin/ToolsPage.php:140
 msgid "Total Media"
 msgstr "媒體總數"
 
-#: src/Admin/ToolsPage.php:153
+#: src/Admin/ToolsPage.php:155
 msgid "Import from Other Folder Plugins"
 msgstr "從其他資料夾外掛匯入"
 
-#: src/Admin/ToolsPage.php:154
+#: src/Admin/ToolsPage.php:156
 msgid "Imports folders from other media folder plugins. FileBird, Real Media Library and CatFolders must be active during the import. Imports can be run again safely and only read the other plugin's data; nothing is changed or deleted there. Each file can be in one folder only: during the first import, a file you have already sorted here moves to the imported folder if the other plugin also has it in a folder. When you run an import again, files that are in a folder stay there."
 msgstr "從其他媒體資料夾外掛匯入資料夾。匯入時必須啟用 FileBird、Real Media Library 或 CatFolders。匯入可以安全地重複執行，而且只會讀取其他外掛的資料，不會變更或刪除。每個檔案只能放在一個資料夾：第一次匯入時，如果已在這裡歸類的檔案在其他外掛中也有資料夾，就會移至匯入的資料夾。之後再次匯入時，已經在資料夾裡的檔案會維持原位。"
 
-#: src/Admin/ToolsPage.php
+#: src/Admin/ToolsPage.php:157
 msgid "After the import, check the numbers in the result first, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not."
 msgstr "匯入後，請先核對結果裡的數字，再停用原本的資料夾外掛。兩支外掛同時啟用時，另一支也可能篩選媒體庫，看起來像少了檔案，但檔案沒有不見。"
 
-#: src/Admin/ToolsPage.php:164
+#: src/Admin/ToolsPage.php:167
 msgid "Detected"
 msgstr "已偵測到"
 
-#: src/Admin/ToolsPage.php:166
+#: src/Admin/ToolsPage.php:169
 msgid "Not Found"
 msgstr "找不到"
 
 #. translators: %d: folder count
-#: src/Admin/ToolsPage.php:176
+#: src/Admin/ToolsPage.php:179
 #, php-format
 msgid "%d folders"
 msgstr "%d 個資料夾"
 
 #. translators: %d: assignment count
-#: src/Admin/ToolsPage.php:186
+#: src/Admin/ToolsPage.php:189
 #, php-format
 msgid "%d file assignments"
 msgstr "%d 筆檔案歸類"
 
-#: src/Admin/ToolsPage.php:214
+#: src/Admin/ToolsPage.php:217
 msgid "Cross-Site JSON Export / Import"
 msgstr "跨網站 JSON 匯出／匯入"
 
-#: src/Admin/ToolsPage.php:215
+#: src/Admin/ToolsPage.php:218
 msgid "Exports folder hierarchy, sort order, color tags, relative file paths, and SHA-1 digests. Imports match media by relative file path first, then SHA-1, so changed attachment IDs do not break folder assignments. Files that cannot be matched are counted in the result and need to be filed by hand."
 msgstr "匯出資料夾階層架構、排列順序、顏色標籤、相對檔案路徑和 SHA-1 摘要。匯入時會先依相對檔案路徑、再依 SHA-1 對應媒體，因此附件 ID 改變也不會影響資料夾歸類。無法對應的檔案會列在結果的數量中，需要手動歸類。"
 
-#: src/Admin/ToolsPage.php:219
+#: src/Admin/ToolsPage.php:222
 msgid "Download JSON Export"
 msgstr "下載 JSON 匯出檔"
 
-#: src/Admin/ToolsPage.php:223
+#: src/Admin/ToolsPage.php:226
 msgid "Select JSON file to import:"
 msgstr "選取要匯入的 JSON 檔案："
 
-#: src/Admin/ToolsPage.php:227
+#: src/Admin/ToolsPage.php:230
 msgid "Import JSON"
 msgstr "匯入 JSON"
 
-#: src/Admin/ToolsPage.php:236
+#: src/Admin/ToolsPage.php:239
 msgid "Settings"
 msgstr "設定"
 
-#: src/Admin/ToolsPage.php:237
+#: src/Admin/ToolsPage.php:240
 msgid "Configure default upload behavior and uninstall cleanup preferences."
 msgstr "設定預設的上傳方式，以及解除安裝時的清除選項。"
 
-#: src/Admin/ToolsPage.php:242
+#: src/Admin/ToolsPage.php:245
 msgid "Default Upload Folder"
 msgstr "預設上傳資料夾"
 
-#: src/Admin/ToolsPage.php:246
+#: src/Admin/ToolsPage.php:249
 msgid "— None (Uncategorized unless uploaded inside a folder) —"
 msgstr "— 無 (未在資料夾中上傳的檔案為未分類) —"
 
-#: src/Admin/ToolsPage.php:258
+#: src/Admin/ToolsPage.php:261
 msgid "Startup Folder Behavior"
 msgstr "開啟時顯示的資料夾"
 
-#: src/Admin/ToolsPage.php:262
+#: src/Admin/ToolsPage.php:265
 msgid "All Files (Default)"
 msgstr "全部檔案 (預設)"
 
-#: src/Admin/ToolsPage.php:265
+#: src/Admin/ToolsPage.php:268
 msgid "Remember Last Opened Folder"
 msgstr "記住上次開啟的資料夾"
 
-#: src/Admin/ToolsPage.php:271
+#: src/Admin/ToolsPage.php:274
 msgid "Specific Folder…"
 msgstr "指定資料夾…"
 
-#: src/Admin/ToolsPage.php:278
+#: src/Admin/ToolsPage.php:281
 msgid "Specific Startup Folder"
 msgstr "指定開啟時的資料夾"
 
-#: src/Admin/ToolsPage.php:282
+#: src/Admin/ToolsPage.php:285
 msgid "— Select a folder —"
 msgstr "— 選取資料夾 —"
 
-#: src/Admin/ToolsPage.php:302
+#: src/Admin/ToolsPage.php:320
 msgid "User-Based Folder Isolation"
 msgstr "使用者各自的資料夾"
 
-#: src/Admin/ToolsPage.php:303
+#: src/Admin/ToolsPage.php:321
 msgid "When enabled, non-administrator users (such as authors or editors) only see and manage their own folders. Administrators still see all folders."
 msgstr "啟用後，非網站管理員的使用者 (例如作者或編輯) 只會看到並管理自己的資料夾。網站管理員仍可看到全部資料夾。"
 
-#: src/Admin/ToolsPage.php:318
+#: src/Admin/ToolsPage.php:336
 msgid "Delete all folder data on plugin uninstall"
 msgstr "解除安裝外掛時刪除全部資料夾資料"
 
-#: src/Admin/ToolsPage.php:319
+#: src/Admin/ToolsPage.php:337
 msgid "Off by default to protect your folder structure. Media files are never deleted."
 msgstr "預設為關閉，以保護資料夾結構。媒體檔案一律不會刪除。"
 
-#: src/Admin/ToolsPage.php:325
+#: src/Admin/ToolsPage.php:343
 msgid "Save Settings"
 msgstr "儲存設定"
 
-#: src/Admin/ToolsPage.php:333
+#: src/Admin/ToolsPage.php:351
 msgid "REST API for Automation"
 msgstr "自動化 REST API"
 
 #. translators: %s: REST namespace base URL
-#: src/Admin/ToolsPage.php:338
+#: src/Admin/ToolsPage.php:356
 #, php-format
 msgid "Authenticated via WordPress Application Passwords or cookie nonce. Base endpoint: %s"
 msgstr "使用 WordPress 應用程式密碼或 Cookie nonce 驗證。基本端點：%s"
 
-#: src/Admin/ToolsPage.php:353
+#: src/Admin/ToolsPage.php:371
 msgid "Idempotently resolves or creates nested folders (like mkdir -p) and returns the final folder_id."
 msgstr "取得或建立多層資料夾 (類似 mkdir -p)，並傳回最後一層的 folder_id。重複執行也不會重複建立。"
 
-#: src/Admin/ToolsPage.php:368
+#: src/Admin/ToolsPage.php:386
 msgid "Uploads a file directly into a folder or path with automatic SHA-1 deduplication (reuses existing attachment_id if identical)."
 msgstr "將檔案直接上傳至資料夾或路徑，並以 SHA-1 自動避免重複 (內容相同時沿用現有的 attachment_id)。"
 
-#: src/Admin/ToolsPage.php:383
+#: src/Admin/ToolsPage.php:401
 msgid "Streams a ZIP archive of all physical media files inside a folder (set include_children to true to add subfolders)."
 msgstr "將資料夾中的全部媒體檔案以 ZIP 壓縮檔下載 (將 include_children 設為 true 即可加入子資料夾)。"
 
-#: src/Admin/ToolsPage.php:406
+#: src/Admin/ToolsPage.php:424
 msgid "Some folders belong to individual users"
 msgstr "有些資料夾屬於個別使用者"
 
 #. translators: 1: number of folders, 2: number of file assignments
-#: src/Admin/ToolsPage.php:412
+#: src/Admin/ToolsPage.php:430
 #, php-format
 msgid "Shared: %1$d folders, %2$d file assignments"
 msgstr "共用：%1$d 個資料夾、%2$d 筆檔案歸類"
 
 #. translators: 1: number of folders, 2: number of users, 3: number of file assignments
-#: src/Admin/ToolsPage.php:422
+#: src/Admin/ToolsPage.php:440
 #, php-format
 msgid "Personal: %1$d folders of %2$d user(s), %3$d file assignments"
 msgstr "個人：%2$d 位使用者的 %1$d 個資料夾、%3$d 筆檔案歸類"
 
-#: src/Admin/ToolsPage.php:432
+#: src/Admin/ToolsPage.php:450
 msgid "Import all folders and keep their owners (recommended)"
 msgstr "匯入全部資料夾並保留擁有者（建議）"
 
-#: src/Admin/ToolsPage.php:436
+#: src/Admin/ToolsPage.php:454
 msgid "Import the shared folders only"
 msgstr "只匯入共用資料夾"
 
-#: src/Admin/ToolsPage.php:441
+#: src/Admin/ToolsPage.php:459
 msgid "User-Based Folder Isolation is on: people see their own folders, and only administrators see the shared ones."
 msgstr "「使用者各自的資料夾」已開啟：每個人只看得到自己的資料夾，共用資料夾只有管理員看得到。"
 
-#: src/Admin/ToolsPage.php:443
+#: src/Admin/ToolsPage.php:461
 msgid "User-Based Folder Isolation is off: everyone who can upload files will see the imported personal folders. To show people only their own, turn it on in the settings below first."
 msgstr "「使用者各自的資料夾」已關閉：所有能上傳檔案的人都會看到匯入的個人資料夾。要讓每個人只看到自己的，請先在下方設定開啟。"
 
@@ -660,63 +660,63 @@ msgstr "無法讀取已安裝的 %s 版本。請改用 JSON 匯入。"
 msgid "Moksa Media Folders requires PHP %1$s+ and WordPress %2$s+."
 msgstr "Moksa Media Folders 需要 PHP %1$s 以上版本及 WordPress %2$s 以上版本。"
 
-#: src/Repository/FolderRepository.php:206 src/Repository/FolderRepository.php:330
+#: src/Repository/FolderRepository.php:290 src/Repository/FolderRepository.php:414
 msgid "Folder name cannot be empty."
 msgstr "資料夾名稱不能空白。"
 
-#: src/Repository/FolderRepository.php:213 src/Repository/FolderRepository.php:337
+#: src/Repository/FolderRepository.php:297 src/Repository/FolderRepository.php:421
 msgid "Folder name exceeds the maximum length."
 msgstr "資料夾名稱超過長度上限。"
 
-#: src/Repository/FolderRepository.php:223 src/Repository/FolderRepository.php:394
+#: src/Repository/FolderRepository.php:307 src/Repository/FolderRepository.php:478
 msgid "Folder color must be a valid 6-digit hex code (e.g. #3b82f6)."
 msgstr "資料夾顏色必須是有效的 6 位數十六進位色碼 (例如 #3b82f6)。"
 
-#: src/Repository/FolderRepository.php:233 src/Repository/FolderRepository.php:358
+#: src/Repository/FolderRepository.php:317 src/Repository/FolderRepository.php:442
 msgid "Parent folder does not exist."
 msgstr "上層資料夾不存在。"
 
-#: src/Repository/FolderRepository.php:240
+#: src/Repository/FolderRepository.php:324
 msgid "You do not have permission to use this parent folder."
 msgstr "你沒有使用這個上層資料夾的權限。"
 
-#: src/Repository/FolderRepository.php:251 src/Repository/FolderRepository.php:289
+#: src/Repository/FolderRepository.php:335 src/Repository/FolderRepository.php:373
 msgid "A folder with this name already exists at the same level."
 msgstr "同一層已有相同名稱的資料夾。"
 
-#: src/Repository/FolderRepository.php:311 src/Repository/FolderRepository.php:424 src/Rest/FolderController.php:519
+#: src/Repository/FolderRepository.php:395 src/Repository/FolderRepository.php:508 src/Rest/FolderController.php:519
 msgid "Folder not found."
 msgstr "找不到資料夾。"
 
-#: src/Repository/FolderRepository.php:318
+#: src/Repository/FolderRepository.php:402
 msgid "You do not have permission to modify this folder."
 msgstr "你沒有修改這個資料夾的權限。"
 
-#: src/Repository/FolderRepository.php:349
+#: src/Repository/FolderRepository.php:433
 msgid "A folder cannot be its own parent."
 msgstr "資料夾不能是自己的上層資料夾。"
 
-#: src/Repository/FolderRepository.php:365
+#: src/Repository/FolderRepository.php:449
 msgid "You do not have permission to move into this parent folder."
 msgstr "你沒有移至這個上層資料夾的權限。"
 
-#: src/Repository/FolderRepository.php:373
+#: src/Repository/FolderRepository.php:457
 msgid "Cannot move a folder into one of its own descendants."
 msgstr "無法將資料夾移至自己的下層資料夾。"
 
-#: src/Repository/FolderRepository.php:431
+#: src/Repository/FolderRepository.php:515
 msgid "You do not have permission to delete this folder."
 msgstr "你沒有刪除這個資料夾的權限。"
 
-#: src/Repository/FolderRepository.php:438
+#: src/Repository/FolderRepository.php:522
 msgid "This folder contains folders or files of other users. Ask an administrator to delete it."
 msgstr "這個資料夾包含其他使用者的資料夾或檔案。請聯絡網站管理員刪除。"
 
-#: src/Repository/FolderRepository.php:576
+#: src/Repository/FolderRepository.php:660
 msgid "Folder path cannot be empty."
 msgstr "資料夾路徑不能空白。"
 
-#: src/Repository/FolderRepository.php:583
+#: src/Repository/FolderRepository.php:667
 msgid "Folder path exceeds the maximum nesting depth."
 msgstr "資料夾路徑超過層數上限。"
 
@@ -736,7 +736,7 @@ msgstr "很抱歉，目前的權限不允許上傳這個檔案類型。"
 msgid "You do not have permission to upload into this folder."
 msgstr "你沒有上傳至這個資料夾的權限。"
 
-#: src/Rest/FolderController.php:507 src/Rest/FolderController.php:586
+#: src/Rest/FolderController.php:507 src/Rest/FolderController.php:587
 msgid "PHP ZipArchive extension is not enabled on this server."
 msgstr "這台伺服器尚未啟用 PHP ZipArchive 擴充功能。"
 
@@ -744,33 +744,33 @@ msgstr "這台伺服器尚未啟用 PHP ZipArchive 擴充功能。"
 msgid "You do not have permission to download this folder."
 msgstr "你沒有下載這個資料夾的權限。"
 
-#: src/Rest/FolderController.php:598
+#: src/Rest/FolderController.php:599
 msgid "This folder contains no media files to download."
 msgstr "這個資料夾沒有可下載的媒體檔案。"
 
 #. translators: %d: maximum number of files allowed per ZIP download
-#: src/Rest/FolderController.php:607
+#: src/Rest/FolderController.php:608
 #, php-format
 msgid "This folder exceeds the maximum of %d files per ZIP archive."
 msgstr "這個資料夾超過每個 ZIP 壓縮檔 %d 個檔案的上限。"
 
-#: src/Rest/FolderController.php:619
+#: src/Rest/FolderController.php:620
 msgid "Uploads directory could not be resolved."
 msgstr "無法取得上傳目錄。"
 
-#: src/Rest/FolderController.php:632
+#: src/Rest/FolderController.php:633
 msgid "Could not create a temporary ZIP file."
 msgstr "無法建立暫存 ZIP 檔案。"
 
-#: src/Rest/FolderController.php:642
+#: src/Rest/FolderController.php:643
 msgid "Could not open ZIP archive for writing."
 msgstr "無法開啟 ZIP 壓縮檔進行寫入。"
 
-#: src/Rest/FolderController.php:681
+#: src/Rest/FolderController.php:682
 msgid "This folder exceeds the maximum total size allowed for ZIP downloads."
 msgstr "這個資料夾超過 ZIP 下載的總容量上限。"
 
-#: src/Rest/FolderController.php:711
+#: src/Rest/FolderController.php:712
 msgid "No readable physical files were found in this folder."
 msgstr "在這個資料夾中找不到可讀取的實體檔案。"
 
@@ -778,91 +778,127 @@ msgstr "在這個資料夾中找不到可讀取的實體檔案。"
 msgid "Please provide a valid JSON export payload."
 msgstr "請提供有效的 JSON 匯出資料。"
 
-#: src/Taxonomy/FolderTaxonomy.php:55
+#: src/Taxonomy/FolderTaxonomy.php:56
 msgid "Media Folders"
 msgstr "媒體資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:56
+#: src/Taxonomy/FolderTaxonomy.php:57
 msgid "Media Folder"
 msgstr "媒體資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:57
+#: src/Taxonomy/FolderTaxonomy.php:58
 msgid "Search Folders"
 msgstr "搜尋資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:58
+#: src/Taxonomy/FolderTaxonomy.php:59
 msgid "All Folders"
 msgstr "全部資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:59
+#: src/Taxonomy/FolderTaxonomy.php:60
 msgid "Parent Folder"
 msgstr "上層資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:60
+#: src/Taxonomy/FolderTaxonomy.php:61
 msgid "Parent Folder:"
 msgstr "上層資料夾："
 
-#: src/Taxonomy/FolderTaxonomy.php:61
+#: src/Taxonomy/FolderTaxonomy.php:62
 msgid "Edit Folder"
 msgstr "編輯資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:62
+#: src/Taxonomy/FolderTaxonomy.php:63
 msgid "Update Folder"
 msgstr "更新資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:63
+#: src/Taxonomy/FolderTaxonomy.php:64
 msgid "Add New Folder"
 msgstr "新增資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:64
+#: src/Taxonomy/FolderTaxonomy.php:65
 msgid "New Folder Name"
 msgstr "新資料夾名稱"
 
-#: src/Taxonomy/FolderTaxonomy.php:355
+#: src/Taxonomy/FolderTaxonomy.php:356
 msgid "Keep the current folder"
 msgstr "保留目前的資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:371 src/Taxonomy/FolderTaxonomy.php:613 src/Taxonomy/FolderTaxonomy.php:618
+#: src/Taxonomy/FolderTaxonomy.php:372 src/Taxonomy/FolderTaxonomy.php:628 src/Taxonomy/FolderTaxonomy.php:633
 msgid "Folder"
 msgstr "資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:505
+#: src/Taxonomy/FolderTaxonomy.php:506
 msgid "Filter by folder"
 msgstr "依資料夾篩選"
 
 #. translators: %d: total media count
-#: src/Taxonomy/FolderTaxonomy.php:512
+#: src/Taxonomy/FolderTaxonomy.php:513
 #, php-format
 msgid "All Folders (%d)"
 msgstr "全部資料夾 (%d)"
 
 #. translators: %d: uncategorized media count
-#: src/Taxonomy/FolderTaxonomy.php:521
+#: src/Taxonomy/FolderTaxonomy.php:522
 #, php-format
 msgid "Uncategorized (%d)"
 msgstr "未分類 (%d)"
 
-#: src/Taxonomy/FolderTaxonomy.php:614 src/Taxonomy/FolderTaxonomy.php:621
+#: src/Taxonomy/FolderTaxonomy.php:629 src/Taxonomy/FolderTaxonomy.php:636
 msgid "File Size"
 msgstr "檔案大小"
 
-#: src/Taxonomy/FolderTaxonomy.php:658
+#: src/Taxonomy/FolderTaxonomy.php:673
 msgid "Another user's folder"
 msgstr "其他使用者的資料夾"
 
-#: src/Taxonomy/FolderTaxonomy.php:689
+#: src/Taxonomy/FolderTaxonomy.php:704
 msgid "Move to: Uncategorized"
 msgstr "移至：未分類"
 
 #. translators: %s: folder name
-#: src/Taxonomy/FolderTaxonomy.php:694
+#: src/Taxonomy/FolderTaxonomy.php:709
 #, php-format
 msgid "Move to: %s"
 msgstr "移至：%s"
 
 #. translators: %d: number of media items moved
-#: src/Taxonomy/FolderTaxonomy.php:743
+#: src/Taxonomy/FolderTaxonomy.php:758
 #, php-format
 msgid "%d media item moved to folder."
 msgid_plural "%d media items moved to folder."
 msgstr[0] "已將 %d 個媒體項目移至資料夾。"
+
+#. translators: 1: number of files in the folder itself, 2: number of files in the folder and its subfolders
+#: src/Admin/MediaAssets.php:183
+#, php-format
+msgid "This folder: %1$d. With subfolders: %2$d."
+msgstr "這個資料夾：%1$d，含子資料夾：%2$d"
+
+#. translators: %d: number of files
+#: src/Admin/MediaAssets.php:185
+#, php-format
+msgid "This folder is empty, but its subfolders contain %d file(s). Tick \"Include subfolders\" to see them."
+msgstr "這個資料夾是空的，但子資料夾裡有 %d 個檔案。勾選「包含子資料夾」就看得到。"
+
+#: src/Admin/ToolsPage.php:93
+msgid "Files that were in more than one folder, and the folder each one is in now"
+msgstr "原本在多個資料夾的檔案，以及現在所在的資料夾"
+
+#: src/Admin/ToolsPage.php:297
+msgid "Numbers Next to Folders"
+msgstr "資料夾旁的數字"
+
+#: src/Admin/ToolsPage.php:301
+msgid "Files in the folder itself (Default)"
+msgstr "只算這個資料夾裡的檔案 (預設)"
+
+#: src/Admin/ToolsPage.php:304
+msgid "Files in the folder and its subfolders"
+msgstr "包含子資料夾裡的檔案"
+
+#: src/Admin/ToolsPage.php:307
+msgid "Applies to everyone on this site. Which files a folder shows is still chosen with \"Include subfolders\" in the sidebar."
+msgstr "整個網站的使用者都適用。點開資料夾會看到哪些檔案，仍由側邊欄的「包含子資料夾」決定。"
+
+#: src/Importer/MigrationManager.php:728
+msgid "no longer in the media library"
+msgstr "已不在媒體庫中"

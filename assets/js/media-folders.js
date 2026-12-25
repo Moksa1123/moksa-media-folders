@@ -238,6 +238,24 @@
 		return state.tree.flat.find( ( f ) => Number( f.id ) === target ) || null;
 	}
 
+	function hasFilesBelow( node ) {
+		if ( node.count_total !== undefined ) {
+			return Number( node.count_total ) > 0;
+		}
+		// Not node.children: while searching, it only holds the folders that match.
+		const flat = ( state.tree && state.tree.flat ) || [];
+		const parents = new Map( flat.map( ( f ) => [ Number( f.id ), Number( f.parent ) ] ) );
+		return flat.some( ( f ) => {
+			const seen = new Set();
+			let at = Number( f.count ) > 0 ? Number( f.id ) : 0;
+			while ( at && at !== Number( node.id ) && ! seen.has( at ) ) {
+				seen.add( at );
+				at = parents.get( at ) || 0;
+			}
+			return at === Number( node.id );
+		} );
+	}
+
 	function openConfirmDelete( folder, onConfirm ) {
 		const backdrop = document.createElement( 'div' );
 		backdrop.className = 'mkmf-modal-backdrop';
@@ -435,6 +453,7 @@
 			this.container = options.container;
 			this.onSelect = options.onSelect;
 			this.onRefreshMedia = options.onRefreshMedia || function () {};
+			this.placeFilesBelow = options.placeFilesBelow || ( () => {} );
 			this.onQueryChange = options.onQueryChange || null;
 			this.activeFolder = options.initialFolder || state.activeFolder || 'all';
 			// Another folder plugin decides what is shown, so no row here is marked as open.
@@ -621,6 +640,7 @@
 					if ( inst.subCheckbox && inst.subCheckbox !== subCheckbox ) {
 						inst.subCheckbox.checked = state.includeChildren;
 					}
+					inst.renderFilesBelow();
 				} );
 				if ( typeof this.onQueryChange === 'function' ) {
 					this.onQueryChange();
@@ -834,6 +854,34 @@
 			} else {
 				this.uploadIndicator.textContent = '';
 			}
+			this.renderFilesBelow();
+		}
+
+		// The number next to a folder can include subfolders while the folder itself is empty.
+		renderFilesBelow() {
+			const folder = this.otherShown ? null : findFolderById( this.activeFolder );
+			const total = folder && ! state.includeChildren && ! Number( folder.count ) ? Number( folder.count_total ) || 0 : 0;
+			const text = total ? sprintf( i18n.filesBelow, total ) : '';
+			if ( ! this.filesBelow ) {
+				if ( ! text ) {
+					return;
+				}
+				this.filesBelow = document.createElement( 'p' );
+				this.filesBelow.className = 'mkmf-files-below';
+				this.filesBelow.setAttribute( 'role', 'status' );
+				this.placeFilesBelow( this.filesBelow );
+			}
+			this.filesBelow.hidden = ! text;
+			if ( this.filesBelow.textContent !== text ) {
+				this.filesBelow.textContent = text;
+			}
+		}
+
+		// WordPress may have drawn its part of the view again without the message.
+		keepFilesBelow( root ) {
+			if ( this.filesBelow && ! root.contains( this.filesBelow ) ) {
+				this.placeFilesBelow( this.filesBelow );
+			}
 		}
 
 		filterNodes( nodes, query ) {
@@ -938,8 +986,18 @@
 
 				const badge = document.createElement( 'span' );
 				badge.className = 'mkmf-count-badge';
-				badge.textContent = String( node.count || 0 );
+				badge.textContent = String( node.count_total ?? ( node.count || 0 ) );
 				row.appendChild( badge );
+				if ( node.count_total !== undefined ) {
+					// On the name, because the number gives way to the buttons under the pointer.
+					const both = sprintf( i18n.countBoth, node.count || 0, node.count_total );
+					label.title = node.name + '\n' + both;
+					const spoken = document.createElement( 'span' );
+					spoken.className = 'mkmf-sr-only';
+					spoken.textContent = both;
+					row.appendChild( spoken );
+					badge.setAttribute( 'aria-hidden', 'true' );
+				}
 
 				// Quick hover actions
 				const actions = document.createElement( 'span' );
@@ -1000,7 +1058,7 @@
 							},
 						},
 					];
-					if ( Number( node.count ) > 0 ) {
+					if ( Number( node.count ) > 0 || ( state.includeChildren && hasFilesBelow( node ) ) ) {
 						menuItems.push( {
 							icon: 'zip',
 							label: i18n.downloadZip || 'Download ZIP',
@@ -1613,6 +1671,13 @@
 					onSelect: ( folderId ) => {
 						applyCollectionQuery( folderId );
 					},
+					placeFilesBelow: ( el ) => {
+						// Another plugin may have replaced the toolbar: then the window goes without the message.
+						const toolbar = this.el.querySelector( ':scope > .media-toolbar' );
+						if ( toolbar ) {
+							toolbar.after( el );
+						}
+					},
 					onQueryChange: () => {
 						applyCollectionQuery( this._mkmfSidebar.activeFolder );
 					},
@@ -1629,6 +1694,7 @@
 			if ( ! this.el.contains( this._mkmfSidebar.el ) ) {
 				this.el.insertBefore( this._mkmfSidebar.el, this.el.firstChild );
 			}
+			this._mkmfSidebar.keepFilesBelow( this.el );
 			this._mkmfSidebar.syncCollapsedUI();
 
 			return ret;
@@ -1721,6 +1787,9 @@
 				}
 				window.location.href = url.toString();
 			},
+			placeFilesBelow: ( el ) => {
+				main.prepend( el );
+			},
 			onRefreshMedia: () => {
 				window.location.reload();
 			},
@@ -1728,6 +1797,28 @@
 
 		layout.appendChild( sidebar.el );
 		layout.appendChild( main );
+
+		// The filter form and the links in the Folder column open a folder too, so they carry the
+		// choice made in the sidebar. The links for pages and sorting keep the address they are on.
+		const include = document.createElement( 'input' );
+		include.type = 'hidden';
+		include.name = 'mkmf_include_children';
+		include.value = '1';
+		form.appendChild( include );
+		const passOnChoice = () => {
+			include.disabled = ! state.includeChildren;
+			form.querySelectorAll( 'a.mkmf-col-badge' ).forEach( ( link ) => {
+				const url = new window.URL( link.href );
+				if ( state.includeChildren ) {
+					url.searchParams.set( 'mkmf_include_children', '1' );
+				} else {
+					url.searchParams.delete( 'mkmf_include_children' );
+				}
+				link.href = url.toString();
+			} );
+		};
+		passOnChoice();
+		sidebar.subCheckbox.addEventListener( 'change', passOnChoice );
 
 		// Allow dragging rows in List Mode into folders
 		const tbody = document.getElementById( 'the-list' );

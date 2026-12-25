@@ -4,7 +4,7 @@ Tags: media library, media folders, media organizer, folders, gallery
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ Sort your WordPress media library into folders. Drag and drop, upload straight i
 * **Folders right in your media library** — See the folder tree next to your files in grid view, in list view, and in the window that opens when you add an image to a post, page or product.
 * **Drag and drop** — Drag one file or many onto a folder. Drag folders to nest them or move them back to the top level.
 * **Upload straight into a folder** — Open a folder, upload, and the new files are already filed.
-* **Find things faster** — Search folders by name, give them colors, include subfolders with one click, and start where you left off.
+* **Find things faster** — Search folders by name, give them colors, include subfolders with one click, and start where you left off. The numbers next to your folders can count the files in subfolders too.
 * **Sort your way** — Sort folders A–Z or Z–A, and sort files by date, title, file name or file size. Sorting by file name or size works for up to 5,000 files in the current view; with more, the newest files are shown first.
 * **Download a folder as a ZIP** — Right-click a folder to download its files.
 * **Folder gallery block** — Show the images of a folder on any page, in 2 to 6 columns. Add a file to the folder and the page follows.
@@ -56,6 +56,10 @@ No. Deleting a folder only removes the grouping and moves its files back to Unca
 Yes. The import only reads the other plugin's data. Running it again uses the folders that are already there instead of creating duplicates, and only files that are not in any folder yet are sorted. Imported folders that you have deleted since are created again.
 
 Each file can be in one folder only. If you have already sorted a file in Moksa Media Folders and the other plugin also has it in a folder, the first import moves it to the imported folder.
+
+= Can the numbers include the files in subfolders? =
+
+Yes. An administrator can choose this under **Media → Folder Tools**, for everyone on the site. It only changes the numbers. Which files you see when you open a folder is still up to "Include subfolders" in the sidebar, which everyone sets for themselves.
 
 = Which versions of the other folder plugins are supported? =
 
@@ -105,6 +109,14 @@ By default, uninstalling the plugin keeps your folders, so you do not lose your 
 6. Media → Folder Tools: import from other folder plugins (Premio Folders detected in this example), JSON export/import, and settings.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: the numbers next to your folders can include the files in subfolders. Administrators turn this on for the whole site under Media → Folder Tools. If you leave the setting alone, the numbers stay as they were.
+* New: with that setting on, a folder that is empty itself tells you how many files are in its subfolders.
+* New: files that were in more than one folder in the other plugin are now listed after an import, with the folder each one is in now. Up to 200 files are listed.
+* Improved: in list view, the folder menu above the files and the links in the Folder column now follow "Include subfolders".
+* Improved: with "Include subfolders" on, you can also download a ZIP of a folder whose files are all in subfolders.
+* Fixed: the numbers at the top of the Folder Tools page now update after an import, and the page no longer runs off narrow screens.
 
 = 1.0.3 =
 * Fixed: the import from FileBird and CatFolders left out folders that belong to individual users, and still reported success. **If you have imported from FileBird or CatFolders before, please run the import again after this update** to add what was left out. Files that are in a folder stay where they are. Files you have moved to Uncategorized, and imported folders you have deleted, come back if the other plugin still has them.

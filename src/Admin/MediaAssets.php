@@ -179,6 +179,10 @@ final class MediaAssets {
 					'sortFoldersZa'     => __( 'Sort folders Z–A', 'moksa-media-folders' ),
 					'foldersSorted'     => __( 'Folders sorted.', 'moksa-media-folders' ),
 					'includeSubfolders' => __( 'Include subfolders', 'moksa-media-folders' ),
+					/* translators: 1: number of files in the folder itself, 2: number of files in the folder and its subfolders */
+					'countBoth'         => __( 'This folder: %1$d. With subfolders: %2$d.', 'moksa-media-folders' ),
+					/* translators: %d: number of files */
+					'filesBelow'        => __( 'This folder is empty, but its subfolders contain %d file(s). Tick "Include subfolders" to see them.', 'moksa-media-folders' ),
 					'sortMediaLabel'    => __( 'Sort media', 'moksa-media-folders' ),
 					'sortDateDesc'      => __( 'Date: Newest', 'moksa-media-folders' ),
 					'sortDateAsc'       => __( 'Date: Oldest', 'moksa-media-folders' ),

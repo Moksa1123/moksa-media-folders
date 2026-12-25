@@ -63,45 +63,46 @@ final class ToolsPage {
 				'restUrl' => esc_url_raw( rest_url( 'moksa-folders/v1' ) ),
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
-					'migrating'          => __( 'Importing…', 'moksa-media-folders' ),
-					'migrateNow'         => __( 'Import Now', 'moksa-media-folders' ),
+					'migrating'           => __( 'Importing…', 'moksa-media-folders' ),
+					'migrateNow'          => __( 'Import Now', 'moksa-media-folders' ),
 					/* translators: 1: newly created folders count, 2: matched existing folders count, 3: assigned media items count */
-					'migrateDone'        => __( 'Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched.', 'moksa-media-folders' ),
+					'migrateDone'         => __( 'Imported %1$d new folder(s), matched %2$d existing, assigned %3$d media item(s). Source data was left untouched.', 'moksa-media-folders' ),
 					/* translators: 1: number of folders or files done, 2: total number */
-					'migrateFolders'     => __( 'Folders: %1$d of %2$d…', 'moksa-media-folders' ),
+					'migrateFolders'      => __( 'Folders: %1$d of %2$d…', 'moksa-media-folders' ),
 					/* translators: 1: number of files done, 2: total number */
-					'migrateFiles'       => __( 'Files: %1$d of %2$d…', 'moksa-media-folders' ),
-					'migrateStopped'     => __( 'The import stopped before it was finished. Wait two minutes and run it again: what is missing will be added, and files that are in a folder by then stay there.', 'moksa-media-folders' ),
+					'migrateFiles'        => __( 'Files: %1$d of %2$d…', 'moksa-media-folders' ),
+					'migrateStopped'      => __( 'The import stopped before it was finished. Wait two minutes and run it again: what is missing will be added, and files that are in a folder by then stay there.', 'moksa-media-folders' ),
 					/* translators: 1: number of folders in the other plugin, 2: number of those folders that are now here */
-					'migratePartial'     => __( 'The import is not complete: %1$d folder(s) in the other plugin, %2$d of them imported.', 'moksa-media-folders' ),
+					'migratePartial'      => __( 'The import is not complete: %1$d folder(s) in the other plugin, %2$d of them imported.', 'moksa-media-folders' ),
 					/* translators: %1$d: number of files */
-					'migrateKept'        => __( '%1$d file(s) were already in a folder and stayed there.', 'moksa-media-folders' ),
+					'migrateKept'         => __( '%1$d file(s) were already in a folder and stayed there.', 'moksa-media-folders' ),
 					/* translators: 1: number of folders, 2: number of files */
-					'migrateSkipped'     => __( '%1$d personal folder(s) were not imported, with %2$d file(s) that are in no shared folder.', 'moksa-media-folders' ),
+					'migrateSkipped'      => __( '%1$d personal folder(s) were not imported, with %2$d file(s) that are in no shared folder.', 'moksa-media-folders' ),
 					/* translators: %1$d: number of files */
-					'migrateMultiple'    => __( '%1$d file(s) were in more than one folder. Each was put in one of them: a shared folder first, then the folder of the person who uploaded the file.', 'moksa-media-folders' ),
+					'migrateMultiple'     => __( '%1$d file(s) were in more than one folder. Each was put in one of them: a shared folder first, then the folder of the person who uploaded the file.', 'moksa-media-folders' ),
 					/* translators: %1$d: number of files */
-					'migrateMissing'     => __( '%1$d file(s) listed by the other plugin are no longer in the media library.', 'moksa-media-folders' ),
+					'migrateMissing'      => __( '%1$d file(s) listed by the other plugin are no longer in the media library.', 'moksa-media-folders' ),
 					/* translators: %1$d: number of files */
-					'migrateFilesFailed' => __( '%1$d file(s) could not be put in a folder.', 'moksa-media-folders' ),
+					'migrateFilesFailed'  => __( '%1$d file(s) could not be put in a folder.', 'moksa-media-folders' ),
 					/* translators: %1$d: number of folders */
-					'migrateUnread'      => __( '%1$d folder(s) of the other plugin could not be read.', 'moksa-media-folders' ),
-					'migrateDeactivate'  => __( 'Check these numbers, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not.', 'moksa-media-folders' ),
-					'migrateFailed'      => __( 'These folders could not be created:', 'moksa-media-folders' ),
-					'migrateRelocated'   => __( 'These folders are in another place than in the other plugin:', 'moksa-media-folders' ),
-					'migrateOrphaned'    => __( 'The accounts that owned these folders no longer exist. The folders now belong to you:', 'moksa-media-folders' ),
-					'migrateUnsupported' => __( 'These are not regular folders and were not imported:', 'moksa-media-folders' ),
-					/* translators: %1$d: number of further folders that are not listed */
-					'migrateMore'        => __( 'and %1$d more', 'moksa-media-folders' ),
-					'exporting'          => __( 'Exporting…', 'moksa-media-folders' ),
-					'importing'          => __( 'Importing…', 'moksa-media-folders' ),
+					'migrateUnread'       => __( '%1$d folder(s) of the other plugin could not be read.', 'moksa-media-folders' ),
+					'migrateDeactivate'   => __( 'Check these numbers, then deactivate the other folder plugin. While both plugins are active, the other one may also filter the media library, so files can seem to be missing although they are not.', 'moksa-media-folders' ),
+					'migrateFailed'       => __( 'These folders could not be created:', 'moksa-media-folders' ),
+					'migrateRelocated'    => __( 'These folders are in another place than in the other plugin:', 'moksa-media-folders' ),
+					'migrateOrphaned'     => __( 'The accounts that owned these folders no longer exist. The folders now belong to you:', 'moksa-media-folders' ),
+					'migrateMultipleList' => __( 'Files that were in more than one folder, and the folder each one is in now', 'moksa-media-folders' ),
+					'migrateUnsupported'  => __( 'These are not regular folders and were not imported:', 'moksa-media-folders' ),
+					/* translators: %1$d: number of further folders or files that are not listed */
+					'migrateMore'         => __( 'and %1$d more', 'moksa-media-folders' ),
+					'exporting'           => __( 'Exporting…', 'moksa-media-folders' ),
+					'importing'           => __( 'Importing…', 'moksa-media-folders' ),
 					/* translators: 1: created folders count, 2: matched by path count, 3: matched by SHA-1 count, 4: matched by ID count, 5: unmatched items count */
-					'importDone'         => __( 'Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched).', 'moksa-media-folders' ),
-					'invalidJson'        => __( 'Invalid JSON file. Please select a valid Moksa Media Folders export.', 'moksa-media-folders' ),
-					'settingsSaved'      => __( 'Settings saved.', 'moksa-media-folders' ),
-					'copied'             => __( 'Copied!', 'moksa-media-folders' ),
-					'copy'               => __( 'Copy', 'moksa-media-folders' ),
-					'errorGeneric'       => __( 'Operation failed. Please check the browser console or try again.', 'moksa-media-folders' ),
+					'importDone'          => __( 'Import complete: %1$d folder(s) created, matched %2$d by file path, %3$d by SHA-1, %4$d by ID (%5$d unmatched).', 'moksa-media-folders' ),
+					'invalidJson'         => __( 'Invalid JSON file. Please select a valid Moksa Media Folders export.', 'moksa-media-folders' ),
+					'settingsSaved'       => __( 'Settings saved.', 'moksa-media-folders' ),
+					'copied'              => __( 'Copied!', 'moksa-media-folders' ),
+					'copy'                => __( 'Copy', 'moksa-media-folders' ),
+					'errorGeneric'        => __( 'Operation failed. Please check the browser console or try again.', 'moksa-media-folders' ),
 				),
 			)
 		);
@@ -131,15 +132,15 @@ final class ToolsPage {
 				</div>
 				<div class="mkmf-tools-stats">
 					<div class="mkmf-stat-pill">
-						<span class="mkmf-stat-value"><?php echo esc_html( (string) count( $tree['flat'] ) ); ?></span>
+						<span class="mkmf-stat-value" data-stat="folders"><?php echo esc_html( (string) count( $tree['flat'] ) ); ?></span>
 						<span class="mkmf-stat-label"><?php esc_html_e( 'Folders', 'moksa-media-folders' ); ?></span>
 					</div>
 					<div class="mkmf-stat-pill">
-						<span class="mkmf-stat-value"><?php echo esc_html( (string) $tree['counts']['all'] ); ?></span>
+						<span class="mkmf-stat-value" data-stat="all"><?php echo esc_html( (string) $tree['counts']['all'] ); ?></span>
 						<span class="mkmf-stat-label"><?php esc_html_e( 'Total Media', 'moksa-media-folders' ); ?></span>
 					</div>
 					<div class="mkmf-stat-pill">
-						<span class="mkmf-stat-value"><?php echo esc_html( (string) $tree['counts']['uncategorized'] ); ?></span>
+						<span class="mkmf-stat-value" data-stat="uncategorized"><?php echo esc_html( (string) $tree['counts']['uncategorized'] ); ?></span>
 						<span class="mkmf-stat-label"><?php esc_html_e( 'Uncategorized', 'moksa-media-folders' ); ?></span>
 					</div>
 				</div>
@@ -289,6 +290,21 @@ final class ToolsPage {
 									</option>
 								<?php endforeach; ?>
 							</select>
+						</div>
+
+						<div class="mkmf-field">
+							<label for="mkmf-folder-count-mode">
+								<strong><?php esc_html_e( 'Numbers Next to Folders', 'moksa-media-folders' ); ?></strong>
+							</label>
+							<select id="mkmf-folder-count-mode" name="folder_count_mode">
+								<option value="direct" <?php selected( FolderRepository::counts_subfolders(), false ); ?>>
+									<?php esc_html_e( 'Files in the folder itself (Default)', 'moksa-media-folders' ); ?>
+								</option>
+								<option value="total" <?php selected( FolderRepository::counts_subfolders() ); ?>>
+									<?php esc_html_e( 'Files in the folder and its subfolders', 'moksa-media-folders' ); ?>
+								</option>
+							</select>
+							<small><?php esc_html_e( 'Applies to everyone on this site. Which files a folder shows is still chosen with "Include subfolders" in the sidebar.', 'moksa-media-folders' ); ?></small>
 						</div>
 
 						<div class="mkmf-field mkmf-checkbox-field">

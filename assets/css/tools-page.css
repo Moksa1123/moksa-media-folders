@@ -39,6 +39,7 @@
 
 .mkmf-tools-stats {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 10px;
 }
 
@@ -95,6 +96,11 @@
 	font-size: inherit;
 }
 
+.mkmf-tools-notice summary {
+	margin: 0 0 6px;
+	cursor: pointer;
+}
+
 .mkmf-tools-notice p:last-child {
 	margin-bottom: 0;
 }
@@ -117,7 +123,7 @@
 
 @media (max-width: 960px) {
 	.mkmf-tools-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -313,7 +319,7 @@
 
 @media (max-width: 1024px) {
 	.mkmf-api-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 

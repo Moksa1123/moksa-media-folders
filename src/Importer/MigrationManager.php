@@ -689,9 +689,50 @@ final class MigrationManager {
 				'unsupported' => array_slice( $read['unsupported'], 0, self::MAX_LISTED ),
 				'relocated'   => $moves( $relocated ),
 				'orphaned'    => $paths( $orphaned ),
+				'multiple'    => self::list_multiple( $todo['files'], $nodes ),
 			),
 			'tree'                => FolderRepository::get_tree( true ),
 		);
+	}
+
+	/**
+	 * Lists the files that were in more than one source folder, with the folder each one is in now.
+	 *
+	 * @param array<int, int[]>                                                    $files Attachment ID => source folder IDs.
+	 * @param array<int, array{name: string, parent: int, order: int, owner: int}> $nodes Source folders.
+	 * @return array<int, array{from: string, to: string}>
+	 */
+	private static function list_multiple( array $files, array $nodes ): array {
+		$files = array_filter(
+			$files,
+			static function ( array $folders ): bool {
+				return count( $folders ) > 1;
+			}
+		);
+		$files = array_slice( $files, 0, self::MAX_LISTED, true );
+		_prime_post_caches( array_keys( $files ), true, true );
+
+		$list = array();
+		foreach ( $files as $file => $folders ) {
+			$name  = wp_basename( (string) get_post_meta( $file, '_wp_attached_file', true ) );
+			$paths = array();
+			foreach ( $folders as $folder ) {
+				$paths[] = self::source_path( $folder, $nodes );
+			}
+			if ( 'attachment' === get_post_type( $file ) ) {
+				$terms = get_the_terms( $file, MKMF_TAXONOMY );
+				$to    = is_array( $terms ) && ! empty( $terms )
+					? implode( ' / ', FolderRepository::get_folder_names( (int) $terms[0]->term_id ) )
+					: __( 'Uncategorized', 'moksa-media-folders' );
+			} else {
+				$to = __( 'no longer in the media library', 'moksa-media-folders' );
+			}
+			$list[] = array(
+				'from' => ( '' !== $name ? $name : '#' . $file ) . ' (' . implode( '; ', $paths ) . ')',
+				'to'   => $to,
+			);
+		}
+		return $list;
 	}
 
 	/**

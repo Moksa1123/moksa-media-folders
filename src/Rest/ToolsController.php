@@ -159,6 +159,7 @@ final class ToolsController {
 				'startup_folder_mode'      => $startup_mode,
 				'startup_folder_id'        => absint( get_option( 'mkmf_startup_folder_id', 0 ) ),
 				'user_based_folders'       => '1' === get_option( 'mkmf_user_based_folders', '0' ),
+				'folder_count_mode'        => FolderRepository::counts_subfolders() ? 'total' : 'direct',
 			),
 			200
 		);
@@ -194,6 +195,10 @@ final class ToolsController {
 			$val = (bool) $request->get_param( 'user_based_folders' ) ? '1' : '0';
 			update_option( 'mkmf_user_based_folders', $val, false );
 			FolderRepository::flush_cache();
+		}
+		if ( $request->has_param( 'folder_count_mode' ) ) {
+			$mode = 'total' === $request->get_param( 'folder_count_mode' ) ? 'total' : 'direct';
+			update_option( 'mkmf_folder_count_mode', $mode, false );
 		}
 		return $this->get_settings();
 	}
