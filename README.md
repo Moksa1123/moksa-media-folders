@@ -5,7 +5,7 @@ Sort your WordPress media library into folders. Drag and drop, upload straight i
 > This repository holds the same files as the WordPress.org package (no build step required), plus this README and the directory artwork in `.wordpress-org/`. Drop the `moksa-media-folders/` folder into `wp-content/plugins/` and activate.
 
 - **Requires:** WordPress 7.0+ (tested up to 7.2) · PHP 8.2+
-- **Version:** 1.1.0 · **License:** GPLv2 or later
+- **Version:** 1.1.1 · **License:** GPLv2 or later
 
 ---
 

@@ -4,7 +4,7 @@ Tags: media library, media folders, media organizer, folders, gallery
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,12 @@ Each file can be in one folder only. If you have already sorted a file in Moksa 
 
 Yes. An administrator can choose this under **Media → Folder Tools**, for everyone on the site. It only changes the numbers. Which files you see when you open a folder is still up to "Include subfolders" in the sidebar, which everyone sets for themselves.
 
+= How much memory does a large import need? =
+
+For about 1,000 folders and 20,000 files, set the PHP memory limit to 256 MB. In our tests an import of that size used up to about 165 MB with WooCommerce active, so the common limit of 128 MB may not be enough. Small libraries need much less. Your host can tell you the limit and raise it.
+
+If an import stops because the limit is too low, no files are lost. Raise the limit, wait two minutes and run the import again; it adds what is missing.
+
 = Which versions of the other folder plugins are supported? =
 
 FileBird, Real Media Library and CatFolders must be active while you import. Deactivate them only after the import is complete and you have checked the numbers. The importer was tested with the free version of FileBird 6.6.1, Real Media Library (Lite) 4.23.20 and CatFolders 2.5.9. Other versions are still attempted and marked as not verified; if a version cannot be read, use the JSON export/import instead. When FileBird or CatFolders has folders that belong to individual users, you choose before the import: import them too and keep their owners, or import only the shared folders. For the other plugins, all folders are imported as shared folders.
@@ -109,6 +115,12 @@ By default, uninstalling the plugin keeps your folders, so you do not lose your 
 6. Media → Folder Tools: import from other folder plugins (Premio Folders detected in this example), JSON export/import, and settings.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fixed: files uploaded within the same second could be missing from a folder or from search results when they did not fit on one page. In list view a file could appear on two pages while another one was left out, and in grid view some files did not load while scrolling.
+* Fixed: on sites with a persistent object cache such as Redis, an import that was cut off at the wrong moment could block every later import with the message that an import is already running.
+* Fixed: with User-Based Folder Isolation and "Include subfolders" on, "Download ZIP" was missing for a folder whose files are below another user's folder. The ZIP still contains only files from your own folders.
+* Improved: the FAQ now says how much PHP memory a large import needs.
 
 = 1.1.0 =
 * New: the numbers next to your folders can include the files in subfolders. Administrators turn this on for the whole site under Media → Folder Tools. If you leave the setting alone, the numbers stay as they were.

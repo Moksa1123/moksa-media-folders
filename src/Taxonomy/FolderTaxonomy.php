@@ -22,6 +22,11 @@ final class FolderTaxonomy {
 	 */
 	public const SORT_LIMIT = 5000;
 
+	/**
+	 * Query variable that marks the media library queries whose equal files are ordered by ID.
+	 */
+	private const ORDER_TIES = 'mkmf_order_ties';
+
 	public static function init(): void {
 		add_action( 'init', array( self::class, 'register' ), 5 );
 		add_filter( 'ajax_query_attachments_args', array( self::class, 'filter_ajax_attachments_query' ) );
@@ -41,6 +46,7 @@ final class FolderTaxonomy {
 		// List mode (upload.php?mode=list) support.
 		add_action( 'restrict_manage_posts', array( self::class, 'render_list_filter' ), 10, 2 );
 		add_action( 'pre_get_posts', array( self::class, 'filter_list_query' ) );
+		add_filter( 'posts_orderby', array( self::class, 'order_ties_by_id' ), 10, 2 );
 		add_filter( 'manage_media_columns', array( self::class, 'add_media_column' ) );
 		add_filter( 'manage_upload_sortable_columns', array( self::class, 'register_sortable_columns' ) );
 		add_action( 'manage_media_custom_column', array( self::class, 'render_media_column' ), 10, 2 );
@@ -97,6 +103,8 @@ final class FolderTaxonomy {
 	 * @return array<string, mixed>
 	 */
 	public static function filter_ajax_attachments_query( array $query ): array {
+		$query[ self::ORDER_TIES ] = true;
+
 		$raw_query = filter_input( INPUT_POST, 'query', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 		if ( ! is_array( $raw_query ) ) {
 			$raw_query = filter_input( INPUT_GET, 'query', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
@@ -576,6 +584,8 @@ final class FolderTaxonomy {
 			return;
 		}
 
+		$query->set( self::ORDER_TIES, true );
+
 		if ( FolderRepository::is_scoped_user() ) {
 			$query->set( 'author', get_current_user_id() );
 		}
@@ -612,6 +622,29 @@ final class FolderTaxonomy {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Orders files that are otherwise equal by ID in the media library.
+	 *
+	 * Files uploaded within the same second have the same date. The database may return those in a different
+	 * order for every page, which shows one file twice and leaves another one out.
+	 *
+	 * @param string    $orderby ORDER BY clause without the keyword.
+	 * @param \WP_Query $query   Query the clause belongs to.
+	 * @return string
+	 */
+	public static function order_ties_by_id( $orderby, $query ) {
+		if ( ! is_string( $orderby ) || '' === trim( $orderby ) || ! ( $query instanceof \WP_Query ) || true !== $query->get( self::ORDER_TIES ) ) {
+			return $orderby;
+		}
+		global $wpdb;
+		$id = $wpdb->posts . '.ID';
+		if ( str_contains( $orderby, $id ) ) {
+			return $orderby;
+		}
+		// The direction of the last column, so that the database can still use its index on the date.
+		return $orderby . ', ' . $id . ( 1 === preg_match( '/\sASC\s*$/i', $orderby ) ? ' ASC' : ' DESC' );
 	}
 
 	/**

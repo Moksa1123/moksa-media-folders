@@ -82,7 +82,8 @@ final class FolderRepository {
 	 * Returns the full folder tree, flat list, and global media counts.
 	 *
 	 * "count" is the number of files in the folder itself. "count_total", with the files in its
-	 * subfolders, is only there when the site shows that number.
+	 * subfolders, is only there when the site shows that number. "above" is only there when the parent
+	 * is hidden from the current user: the closest folder above it that is not, or 0.
 	 *
 	 * @return array{folders: array<int, array<string, mixed>>, flat: array<int, array<string, mixed>>, counts: array{all: int, uncategorized: int}}
 	 */
@@ -141,6 +142,10 @@ final class FolderRepository {
 			}
 		}
 
+		if ( $scoped ) {
+			$flat = self::link_past_hidden_folders( $flat, $parents );
+		}
+
 		usort(
 			$flat,
 			static function ( array $a, array $b ): int {
@@ -184,6 +189,30 @@ final class FolderRepository {
 
 		wp_cache_set( $cache_key, $result, 'moksa_media_folders', 300 );
 		return $result;
+	}
+
+	/**
+	 * Adds "above" to the folders whose parent is not in the list.
+	 *
+	 * @param array<int, array<string, mixed>> $flat    Folders the user can see.
+	 * @param array<int, int>                  $parents Folder ID => parent ID, for all folders.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function link_past_hidden_folders( array $flat, array $parents ): array {
+		$visible = array_flip( array_column( $flat, 'id' ) );
+		foreach ( $flat as $i => $node ) {
+			$at = $node['parent'];
+			if ( $at <= 0 || isset( $visible[ $at ] ) ) {
+				continue;
+			}
+			$seen = array();
+			while ( $at > 0 && ! isset( $visible[ $at ] ) && ! isset( $seen[ $at ] ) ) {
+				$seen[ $at ] = true;
+				$at          = $parents[ $at ] ?? 0;
+			}
+			$flat[ $i ]['above'] = isset( $visible[ $at ] ) ? $at : 0;
+		}
+		return $flat;
 	}
 
 	/**

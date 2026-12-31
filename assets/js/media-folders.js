@@ -244,7 +244,8 @@
 		}
 		// Not node.children: while searching, it only holds the folders that match.
 		const flat = ( state.tree && state.tree.flat ) || [];
-		const parents = new Map( flat.map( ( f ) => [ Number( f.id ), Number( f.parent ) ] ) );
+		// "above" skips parents that are hidden from this user; the ZIP includes the folders below them.
+		const parents = new Map( flat.map( ( f ) => [ Number( f.id ), Number( f.above ?? f.parent ) ] ) );
 		return flat.some( ( f ) => {
 			const seen = new Set();
 			let at = Number( f.count ) > 0 ? Number( f.id ) : 0;

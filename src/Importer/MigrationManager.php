@@ -148,6 +148,7 @@ final class MigrationManager {
 	 */
 	public static function migrate( string $source, string $personal = '', float $budget = 0.0, string $run = '' ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		self::forget_cached_lock();
 		if ( ! \WP_Upgrader::create_lock( self::LOCK, self::LOCK_TIMEOUT ) ) {
 			return self::running_error();
 		}
@@ -165,6 +166,23 @@ final class MigrationManager {
 		} finally {
 			$release();
 		}
+	}
+
+	/**
+	 * Makes the next read of the lock come from the database.
+	 *
+	 * A persistent object cache can still list the lock as missing while its row exists, because WordPress
+	 * keeps that entry when the row is written twice within a second. create_lock() would then never see
+	 * that a lock left behind by a stopped request has expired.
+	 */
+	private static function forget_cached_lock(): void {
+		$name    = self::LOCK . '.lock';
+		$missing = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $missing ) && isset( $missing[ $name ] ) ) {
+			unset( $missing[ $name ] );
+			wp_cache_set( 'notoptions', $missing, 'options' );
+		}
+		wp_cache_delete( $name, 'options' );
 	}
 
 	private static function running_error(): \WP_Error {
